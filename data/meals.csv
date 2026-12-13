@@ -29,3 +29,11 @@ id,name,category,cuisine,dietType,calories,proteinGrams,carbsGrams,fatGrams,prep
 28,Dal Palak & Brown Rice Bowl,Dinner,Indian,VEG,510,21,78,10,25,42.0,https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80,Toor Dal:0.07kg|Spinach:0.10kg|Brown Rice:0.11kg|Garlic:0.01kg
 29,South Indian Curd Rice & Roasted Papad,Dinner,Indian,VEG,440,14,74,9,10,30.0,https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=600&q=80,Rice:0.12kg|Curd:0.15kg|Papad:2pc|Mustard Seeds:0.005kg
 30,Spanish Egg & Potato Frittata Slices,Dinner,Mediterranean,EGGETARIAN,480,25,42,22,22,46.0,https://images.unsplash.com/photo-1510693206972-df098062cb71?auto=format&fit=crop&w=600&q=80,Eggs:3pc|Potato:0.12kg|Onion:0.05kg|Olive Oil:0.01L
+
+31,Masala Dosa & Coconut Chutney,Breakfast,Indian,VEG,380,10,62,10,18,30.0,https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=600&q=80,Idli Batter:0.18kg|Potato:0.08kg|Onion:0.04kg|Cooking Oil:0.01L
+32,Bisi Bele Bath & Boondi,Lunch,Indian,VEG,580,19,88,15,30,46.0,https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80,Rice:0.11kg|Toor Dal:0.07kg|Mixed Veg:0.08kg|Ghee:0.01L
+33,Ragi Mudde & Soppu Saaru,Dinner,Indian,VEG,470,16,80,8,25,34.0,https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80,Ragi Flour:0.12kg|Spinach:0.12kg|Toor Dal:0.05kg|Garlic:0.01kg
+34,Set Dosa & Vegetable Sagu,Breakfast,Indian,VEG,360,11,58,9,15,28.0,https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=600&q=80,Idli Batter:0.18kg|Carrot:0.05kg|Green Peas:0.04kg|Potato:0.05kg
+35,Egg Curry & Steamed Rice,Lunch,Indian,EGGETARIAN,600,26,80,18,25,54.0,https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=600&q=80,Eggs:3pc|Rice:0.12kg|Onion:0.06kg|Tomato:0.06kg
+36,Chapati (3) & Soya Chunk Masala,Dinner,Indian,VEG,540,28,74,12,22,44.0,https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=600&q=80,Whole Wheat Flour:0.10kg|Soya Chunks:0.07kg|Tomato:0.06kg|Onion:0.05kg
+

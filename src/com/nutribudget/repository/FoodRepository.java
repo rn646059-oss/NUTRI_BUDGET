@@ -3,12 +3,15 @@ package com.nutribudget.repository;
 import com.nutribudget.model.MealItem;
 
 import java.io.BufferedReader;
-import java.io.FileReader;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class FoodRepository {
@@ -16,7 +19,7 @@ public class FoodRepository {
 
     public void loadFromCsv(String csvFilePath) throws IOException {
         mealCatalog.clear();
-        try (BufferedReader reader = new BufferedReader(new FileReader(csvFilePath))) {
+        try (BufferedReader reader = Files.newBufferedReader(Paths.get(csvFilePath), StandardCharsets.UTF_8)) {
             String line = reader.readLine();
             int lineNumber = 1;
             while ((line = reader.readLine()) != null) {
@@ -59,7 +62,19 @@ public class FoodRepository {
         return map;
     }
 
+    public int getMealCount() { return mealCatalog.size(); }
+
+    public Optional<MealItem> findById(int id) {
+        return mealCatalog.stream().filter(m -> m.getId() == id).findFirst();
+    }
+
     public List<MealItem> getAllMeals() { return new ArrayList<>(mealCatalog); }
+
+    public List<MealItem> getMealsWithinCost(double maxCostInr) {
+        return mealCatalog.stream()
+                .filter(m -> m.getCostInr() <= maxCostInr)
+                .collect(Collectors.toList());
+    }
 
     public List<MealItem> filterMeals(String category, String cuisineMode, String dietMode) {
         return mealCatalog.stream()

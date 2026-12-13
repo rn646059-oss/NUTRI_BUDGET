@@ -55,6 +55,7 @@ public class MealItem {
 
     public double getCaloriesPerRupee() { return costInr > 0 ? calories / costInr : 0.0; }
     public double getProteinPerRupee() { return costInr > 0 ? proteinGrams / costInr : 0.0; }
+    public boolean isBudgetFriendly(double maxCostInr) { return costInr <= maxCostInr; }
 
     @Override
     public String toString() {
