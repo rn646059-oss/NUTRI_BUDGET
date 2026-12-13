@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriBudget | Meal Planner, Grocery Store &amp; Admin Portal</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- ROLE-BASED LOGIN & REGISTRATION GATE -->
+    <div id="authGate" class="auth-gate">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <div class="logo-mark">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                        <path d="M2 17l10 5 10-5"></path>
+                        <path d="M2 12l10 5 10-5"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h2>NutriBudget</h2>
+                    <span>Meal Optimization, Food &amp; Grocery Ordering Platform</span>
+                </div>
+            </div>
+
+            <!-- AUTH MODE SWITCHER (SIGN IN vs CREATE ACCOUNT) -->
+            <div class="auth-mode-tabs">
+                <button type="button" class="auth-mode-btn active" data-authmode="login">Sign In</button>
+                <button type="button" class="auth-mode-btn" data-authmode="signup">Create Account</button>
+            </div>
+
+            <!-- SIGN IN FORM -->
+            <form id="loginForm" class="auth-form" autocomplete="off">
+                <div class="field">
+                    <label for="loginRole">Select Role</label>
+                    <select id="loginRole">
+                        <option value="USER">Student / Home User (Plan &amp; Buy Food/Groceries)</option>
+                        <option value="ADMIN">Website Admin (Full Control Center)</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="loginUsername">User ID</label>
+                    <input type="text" id="loginUsername" placeholder="Enter your User ID" required>
+                </div>
+                <div class="field">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your Password" required>
+                </div>
+                <div id="loginError" class="login-error hidden"></div>
+                <button type="submit" class="btn-generate">Sign In</button>
+            </form>
+
+            <!-- CREATE ACCOUNT (SIGN UP) FORM -->
+            <form id="signupForm" class="auth-form hidden" autocomplete="off">
+                <div class="field">
+                    <label for="signupDisplayName">Full Name</label>
+                    <input type="text" id="signupDisplayName" placeholder="e.g., Rashmi N" required>
+                </div>
+                <div class="field">
+                    <label for="signupUsername">Choose User ID</label>
+                    <input type="text" id="signupUsername" placeholder="e.g., rashmi_n (letters/numbers, no spaces)" required>
+                </div>
+                <div class="field">
+                    <label for="signupRole">Account Role</label>
+                    <select id="signupRole">
+                        <option value="USER">Student / Home User</option>
+                        <option value="ADMIN">Website Admin</option>
+                    </select>
+                </div>
+                <div id="adminInviteField" class="field hidden">
+                    <label for="signupAdminCode">Admin Invite Code</label>
+                    <input type="password" id="signupAdminCode" placeholder="Enter Admin Secret Code (ADMIN2026)">
+                </div>
+                <div class="editor-grid" style="margin-bottom:0;">
+                    <div class="field">
+                        <label for="signupPassword">Password</label>
+                        <input type="password" id="signupPassword" placeholder="Min 6 characters" minlength="6" required>
+                    </div>
+                    <div class="field">
+                        <label for="signupConfirmPassword">Confirm Password</label>
+                        <input type="password" id="signupConfirmPassword" placeholder="Re-enter password" minlength="6" required>
+                    </div>
+                </div>
+                <div id="signupError" class="login-error hidden"></div>
+                <div id="signupSuccess" class="signup-success hidden"></div>
+                <button type="submit" class="btn-generate">Create Account &amp; Sign In</button>
+            </form>
+
+            <div class="demo-accounts">
+                <div class="demo-title">One-Click Demo Logins:</div>
+                <div class="demo-btns">
+                    <button type="button" class="demo-btn" data-role="USER" data-user="rashmi" data-pass="rashmi123">
+                        <strong>Student User</strong>
+                        <span>ID: rashmi &bull; Pass: rashmi123</span>
+                    </button>
+                    <button type="button" class="demo-btn" data-role="ADMIN" data-user="admin" data-pass="admin123">
+                        <strong>Website Admin</strong>
+                        <span>ID: admin &bull; Pass: admin123</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APPLICATION SHELL -->
+    <div id="appShell" class="hidden">
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="logo-group">
+                    <div class="logo-mark">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                            <path d="M2 17l10 5 10-5"></path>
+                            <path d="M2 12l10 5 10-5"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="logo-title">NutriBudget</div>
+                        <div class="logo-sub">Meal Planner, Fresh Food &amp; Grocery Store</div>
+                    </div>
+                </div>
+
+                <!-- PRIMARY NAVIGATION TABS -->
+                <nav class="nav-tabs" id="mainNavTabs">
+                    <button type="button" class="nav-tab active" data-view="plannerView">7-Day Meal Planner</button>
+                    <button type="button" class="nav-tab" data-view="storeView">Buy Food &amp; Groceries</button>
+                    <button type="button" class="nav-tab" data-view="ordersView">My Orders (<span id="myOrdersBadge">0</span>)</button>
+                    <button type="button" class="nav-tab admin-only hidden" data-view="adminView">Admin Control Center</button>
+                </nav>
+
+                <div class="topbar-actions">
+                    <button type="button" id="openCartBtn" class="btn-cart">
+                        Cart (<span id="cartCountBadge">0</span>) &bull; ₹<span id="cartTotalBadge">0</span>
+                    </button>
+                    <div class="user-badge">
+                        <span class="role-dot"></span>
+                        <span id="activeUserLabel">Rashmi N</span>
+                    </div>
+                    <button type="button" id="logoutBtn" class="btn-logout">Sign Out</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ==================== VIEW 1: 7-DAY MEAL PLANNER ==================== -->
+        <main id="plannerView" class="workspace view-section">
+            <section class="control-panel">
+                <div class="panel-top">
+                    <div>
+                        <h1>Weekly Meal &amp; Budget Planner</h1>
+                        <p>Set your budget, generate a 7-day plan, and buy either the prepared meals or raw groceries in one click.</p>
+                    </div>
+                    <div class="preset-group">
+                        <button type="button" class="chip active" data-budget="1100" data-calories="1450" data-cuisine="ALL" data-diet="ALL" data-goal="BALANCED">Global Mix (₹1,100)</button>
+                        <button type="button" class="chip" data-budget="950" data-calories="1400" data-cuisine="Indian" data-diet="VEG" data-goal="BALANCED">Indian Pure Veg (₹950)</button>
+                        <button type="button" class="chip" data-budget="1550" data-calories="1600" data-cuisine="ALL" data-diet="ALL" data-goal="HIGH_PROTEIN">High-Protein (₹1,550)</button>
+                    </div>
+                </div>
+
+                <form id="plannerForm" class="planner-grid">
+                    <div class="field">
+                        <label for="budget">Weekly Budget (₹ INR)</label>
+                        <div class="input-icon-wrap">
+                            <span class="prefix">₹</span>
+                            <input type="number" id="budget" min="350" max="25000" step="10" value="1100" required>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="calories">Daily Calorie Target</label>
+                        <div class="input-icon-wrap">
+                            <input type="number" id="calories" min="900" max="4000" step="50" value="1450" required>
+                            <span class="suffix">kcal</span>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="cuisine">Cuisine</label>
+                        <select id="cuisine">
+                            <option value="ALL">All Cuisines (Global + Indian)</option>
+                            <option value="Indian">Indian</option>
+                            <option value="Mediterranean">Mediterranean</option>
+                            <option value="East Asian">East Asian</option>
+                            <option value="Mexican">Mexican</option>
+                            <option value="Continental">Continental</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="diet">Dietary Preference</label>
+                        <select id="diet">
+                            <option value="ALL">All Meals (Veg, Egg &amp; Non-Veg)</option>
+                            <option value="EGGETARIAN">Eggetarian (Veg + Egg)</option>
+                            <option value="VEG">Pure Vegetarian Only</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="goal">Priority Goal</label>
+                        <select id="goal">
+                            <option value="BALANCED">Best Nutrition per ₹</option>
+                            <option value="MAX_SAVINGS">Lowest Cost (Max Savings)</option>
+                            <option value="HIGH_PROTEIN">Highest Protein per ₹</option>
+                        </select>
+                    </div>
+
+                    <div class="field submit-field">
+                        <button type="submit" class="btn-generate">Generate 7-Day Plan</button>
+                    </div>
+                </form>
+            </section>
+
+            <div id="errorBanner" class="alert-error hidden"></div>
+
+            <div id="dashboardContent" class="hidden">
+                <div id="statusStrip" class="status-strip">
+                    <div class="status-left">
+                        <strong id="statusTitle">Plan Ready</strong>
+                        <span id="statusDetail"></span>
+                    </div>
+                    <div class="strip-btns">
+                        <button type="button" id="buyAllWeekMealsBtn" class="btn-buy-solid">+ Buy All 21 Meals</button>
+                        <button type="button" id="buyAllWeekGroceriesBtn" class="btn-outline">+ Buy Weekly Groceries</button>
+                        <button type="button" id="printPlanBtn" class="btn-ghost">Print Plan</button>
+                    </div>
+                </div>
+
+                <section class="kpi-row">
+                    <div class="kpi-card">
+                        <div class="kpi-head">
+                            <span>Weekly Meal Cost</span>
+                            <span id="budgetBadge" class="kpi-tag tag-green">Within Budget</span>
+                        </div>
+                        <div class="kpi-num" id="kpiTotalCost">₹0</div>
+                        <div class="meter"><div id="budgetMeterFill" class="meter-fill"></div></div>
+                        <div class="kpi-foot" id="kpiBudgetFoot">of ₹1,100 limit</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-head">
+                            <span>Money Saved</span>
+                            <span class="kpi-tag tag-teal">21 Meals</span>
+                        </div>
+                        <div class="kpi-num text-emerald" id="kpiSavings">₹0</div>
+                        <div class="kpi-foot" id="kpiPerMeal">Avg ₹0 per meal</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-head">
+                            <span>Daily Nutrition</span>
+                            <span class="kpi-tag tag-blue">Average</span>
+                        </div>
+                        <div class="kpi-num" id="kpiCalories">0 kcal</div>
+                        <div class="kpi-foot" id="kpiMacros">0g Protein &bull; 0g Carbs &bull; 0g Fat</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-head">
+                            <span>Groceries to Buy</span>
+                            <span class="kpi-tag tag-amber">Shopping List</span>
+                        </div>
+                        <div class="kpi-num" id="kpiGroceryCount">0 items</div>
+                        <div class="kpi-foot" id="kpiPantrySaved">Est. ₹0 grocery total</div>
+                    </div>
+                </section>
+
+                <!-- 7-Day Schedule -->
+                <section class="schedule-section">
+                    <div class="sec-head">
+                        <div>
+                            <h2>Your 7-Day Meal Schedule</h2>
+                            <p>Swap any dish you don't want, or click <strong>+ Order Meal</strong> to add a fresh prepared dish straight to your cart.</p>
+                        </div>
+                        <div class="segmented">
+                            <button type="button" class="seg-btn active" data-mode="grid">Card View</button>
+                            <button type="button" class="seg-btn" data-mode="table">Table View</button>
+                        </div>
+                    </div>
+
+                    <div id="scheduleCards" class="week-grid"></div>
+
+                    <div id="scheduleTableWrap" class="matrix-wrap hidden">
+                        <table class="matrix-table">
+                            <thead>
+                                <tr>
+                                    <th>Day</th>
+                                    <th>Breakfast</th>
+                                    <th>Lunch</th>
+                                    <th>Dinner</th>
+                                    <th>Daily Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scheduleTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Weekly Grocery Shopping List -->
+                <section class="grocery-box">
+                    <div class="sec-head">
+                        <div>
+                            <h2>Weekly Grocery Shopping List (Auto-Combined for All 21 Meals)</h2>
+                            <p>Check off items you already have at home, then click <strong>Add Unchecked to Cart</strong> to buy your missing groceries.</p>
+                        </div>
+                        <div class="grocery-tools">
+                            <button type="button" id="addUncheckedToCartBtn" class="btn-buy-solid">+ Add Unchecked to Cart</button>
+                            <button type="button" id="resetPantryBtn" class="btn-ghost">Uncheck All</button>
+                            <button type="button" id="copyListBtn" class="btn-outline">Copy List</button>
+                        </div>
+                    </div>
+
+                    <div class="shopping-summary-bar">
+                        <span id="shoppingProgressText">Showing all ingredients needed for the week</span>
+                        <div class="grocery-filter-tabs">
+                            <button type="button" class="g-tab active" data-gfilter="ALL">All Items</button>
+                            <button type="button" class="g-tab" data-gfilter="TO_BUY">Need to Buy Only</button>
+                            <button type="button" class="g-tab" data-gfilter="HAVE_HOME">Already at Home</button>
+                        </div>
+                    </div>
+
+                    <div id="aisleContainer" class="aisles-grid"></div>
+                </section>
+            </div>
+        </main>
+
+        <!-- ==================== VIEW 2: BUY FOOD & GROCERIES STORE ==================== -->
+        <main id="storeView" class="workspace view-section hidden">
+            <section class="control-panel">
+                <div class="panel-top" style="margin-bottom:12px;padding-bottom:12px;">
+                    <div>
+                        <h1>Fresh Prepared Meals &amp; Raw Grocery Store</h1>
+                        <p>Order freshly cooked meals from our kitchen or buy raw groceries by weight/pack with transparent INR pricing.</p>
+                    </div>
+                    <div class="segmented">
+                        <button type="button" class="store-tab-btn seg-btn active" data-storecat="MEALS">Prepared Meals Menu</button>
+                        <button type="button" class="store-tab-btn seg-btn" data-storecat="GROCERIES">Raw Groceries Market</button>
+                    </div>
+                </div>
+
+                <div class="store-filter-bar">
+                    <input type="text" id="storeSearchInput" placeholder="Search dishes or groceries (e.g., Paneer, Rice, Chicken, Oats)..." style="max-width:360px;">
+                    <select id="storeSubFilter" style="max-width:210px;">
+                        <option value="ALL">All Categories</option>
+                    </select>
+                </div>
+            </section>
+
+            <div id="storeCatalogGrid" class="store-grid"></div>
+        </main>
+
+        <!-- ==================== VIEW 3: MY ORDERS & TRACKING ==================== -->
+        <main id="ordersView" class="workspace view-section hidden">
+            <section class="control-panel">
+                <div class="panel-top" style="border-bottom:none;margin-bottom:0;padding-bottom:0;">
+                    <div>
+                        <h1>My Food &amp; Grocery Orders</h1>
+                        <p>Track your active deliveries, view itemized bills, or reorder past carts.</p>
+                    </div>
+                    <button type="button" class="btn-outline" onclick="switchView('storeView')">+ Order More Items</button>
+                </div>
+            </section>
+            <div id="userOrdersList" class="orders-stack"></div>
+        </main>
+
+        <!-- ==================== VIEW 4: FULL WEBSITE ADMIN CONTROL CENTER ==================== -->
+        <main id="adminView" class="workspace view-section hidden">
+            <div class="admin-layout">
+                <!-- Admin Sidebar Navigation -->
+                <aside class="admin-sidebar">
+                    <div class="admin-side-title">Website Admin Panel</div>
+                    <button type="button" class="admin-nav-btn active" data-admintab="overview">1. Dashboard &amp; Analytics</button>
+                    <button type="button" class="admin-nav-btn" data-admintab="dishes">2. Dish &amp; Recipe Catalog</button>
+                    <button type="button" class="admin-nav-btn" data-admintab="groceries">3. Grocery Store &amp; Prices</button>
+                    <button type="button" class="admin-nav-btn" data-admintab="orders">4. Orders &amp; Fulfillment</button>
+                    <button type="button" class="admin-nav-btn" data-admintab="users">5. Users &amp; Role Access</button>
+                    <button type="button" class="admin-nav-btn" data-admintab="settings">6. Store Settings &amp; Export</button>
+                </aside>
+
+                <!-- Admin Content Panels -->
+                <div class="admin-main">
+                    <!-- TAB 1: ANALYTICS OVERVIEW -->
+                    <div id="adminTab-overview" class="admin-tab-pane">
+                        <h2>Platform Overview &amp; Live Store Metrics</h2>
+                        <div class="kpi-row" id="adminKpiGrid"></div>
+                        <div class="admin-card">
+                            <h3>Recent Customer Orders</h3>
+                            <div id="adminRecentOrdersPreview"></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: DISH & RECIPE CATALOG MANAGEMENT -->
+                    <div id="adminTab-dishes" class="admin-tab-pane hidden">
+                        <div class="sec-head">
+                            <h2>Dish &amp; Recipe Catalog Management</h2>
+                            <button type="button" id="adminResetDishesBtn" class="btn-ghost">Reset Default 30 Dishes</button>
+                        </div>
+
+                        <form id="dishForm" class="admin-card dish-editor-form">
+                            <input type="hidden" id="editDishId" value="">
+                            <h3 id="editorFormTitle">Add New Prepared Dish</h3>
+                            <div class="editor-grid">
+                                <div class="field">
+                                    <label>Dish Name</label>
+                                    <input type="text" id="dishName" placeholder="e.g., Masala Dosa & Sambar" required>
+                                </div>
+                                <div class="field">
+                                    <label>Meal Slot</label>
+                                    <select id="dishCategory">
+                                        <option value="Breakfast">Breakfast</option>
+                                        <option value="Lunch">Lunch</option>
+                                        <option value="Dinner">Dinner</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>Cuisine</label>
+                                    <select id="dishCuisine">
+                                        <option value="Indian">Indian</option>
+                                        <option value="Mediterranean">Mediterranean</option>
+                                        <option value="East Asian">East Asian</option>
+                                        <option value="Mexican">Mexican</option>
+                                        <option value="Continental">Continental</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>Diet Type</label>
+                                    <select id="dishDiet">
+                                        <option value="VEG">VEG</option>
+                                        <option value="EGGETARIAN">EGGETARIAN</option>
+                                        <option value="NON_VEG">NON_VEG</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>Price per Serving (₹)</label>
+                                    <input type="number" id="dishCost" min="5" step="1" value="45" required>
+                                </div>
+                                <div class="field">
+                                    <label>Calories (kcal)</label>
+                                    <input type="number" id="dishCalories" min="50" step="10" value="420" required>
+                                </div>
+                                <div class="field">
+                                    <label>Protein (g)</label>
+                                    <input type="number" id="dishProtein" min="1" value="16" required>
+                                </div>
+                                <div class="field">
+                                    <label>Carbs (g) / Fat (g)</label>
+                                    <div style="display:flex;gap:6px;">
+                                        <input type="number" id="dishCarbs" min="1" value="55" required>
+                                        <input type="number" id="dishFat" min="1" value="12" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="editor-grid-2">
+                                <div class="field">
+                                    <label>Photo URL (Optional)</label>
+                                    <input type="url" id="dishImage" placeholder="https://images.unsplash.com/...">
+                                </div>
+                                <div class="field">
+                                    <label>Recipe Ingredients (Item:Qty|Item2:Qty)</label>
+                                    <input type="text" id="dishIngredients" value="Rice:0.12kg|Toor Dal:0.06kg|Onion:0.05kg" required>
+                                </div>
+                            </div>
+                            <div class="editor-actions">
+                                <button type="submit" class="btn-generate" style="width:auto;padding:0 20px;">Save Dish</button>
+                                <button type="button" id="cancelEditBtn" class="btn-ghost hidden">Cancel Edit</button>
+                            </div>
+                        </form>
+
+                        <div class="admin-card">
+                            <div class="sec-head">
+                                <h3>All Menu Dishes (<span id="modalDishCount">30</span>)</h3>
+                                <input type="text" id="searchDishInput" placeholder="Filter dishes..." style="max-width:240px;">
+                            </div>
+                            <div id="catalogTableContainer" class="catalog-grid"></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: GROCERY STORE INVENTORY & UNIT PRICING -->
+                    <div id="adminTab-groceries" class="admin-tab-pane hidden">
+                        <div class="sec-head">
+                            <h2>Grocery Store Inventory &amp; Retail Pricing</h2>
+                            <p>Manage grocery prices (₹ per kg / L / pack) and stock availability for online shoppers.</p>
+                        </div>
+
+                        <form id="groceryItemForm" class="admin-card dish-editor-form">
+                            <h3>Add / Update Grocery Store Item</h3>
+                            <div class="editor-grid">
+                                <div class="field">
+                                    <label>Ingredient Name</label>
+                                    <input type="text" id="gItemName" placeholder="e.g., Basmati Rice" required>
+                                </div>
+                                <div class="field">
+                                    <label>Supermarket Aisle</label>
+                                    <select id="gItemAisle">
+                                        <option value="Grains, Dal & Breads">Grains, Dal &amp; Breads</option>
+                                        <option value="Dairy, Eggs & Meat">Dairy, Eggs &amp; Meat</option>
+                                        <option value="Fresh Vegetables & Fruits">Fresh Vegetables &amp; Fruits</option>
+                                        <option value="Cooking Oils, Nuts & Spices">Cooking Oils, Nuts &amp; Spices</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>Unit (kg / L / pc / slices)</label>
+                                    <select id="gItemUnit">
+                                        <option value="kg">kg</option>
+                                        <option value="L">L</option>
+                                        <option value="pc">pc</option>
+                                        <option value="slices">slices</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>Price per Unit (₹ INR)</label>
+                                    <input type="number" id="gItemPrice" min="1" step="1" value="60" required>
+                                </div>
+                                <div class="field">
+                                    <label>Stock Status</label>
+                                    <select id="gItemStock">
+                                        <option value="IN_STOCK">In Stock</option>
+                                        <option value="LOW_STOCK">Low Stock</option>
+                                        <option value="OUT_OF_STOCK">Out of Stock</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-generate" style="width:auto;padding:0 20px;">Save Grocery Item</button>
+                        </form>
+
+                        <div class="admin-card">
+                            <div class="matrix-wrap" style="box-shadow:none;margin:0;">
+                                <table class="matrix-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Grocery Item</th>
+                                            <th>Aisle</th>
+                                            <th>Rate (₹ / Unit)</th>
+                                            <th>Stock Status</th>
+                                            <th>Quick Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminGroceryTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: ORDERS & FULFILLMENT -->
+                    <div id="adminTab-orders" class="admin-tab-pane hidden">
+                        <div class="sec-head">
+                            <h2>Customer Orders &amp; Delivery Fulfillment</h2>
+                            <p>Approve, dispatch, mark delivered, or cancel food &amp; grocery orders placed by users.</p>
+                        </div>
+                        <div id="adminOrdersContainer" class="orders-stack"></div>
+                    </div>
+
+                    <!-- TAB 5: USERS & ROLE MANAGEMENT -->
+                    <div id="adminTab-users" class="admin-tab-pane hidden">
+                        <div class="sec-head">
+                            <h2>User Accounts &amp; Role Permissions</h2>
+                            <p>Create new Student/User or Admin accounts, switch roles, or suspend/activate accounts.</p>
+                        </div>
+
+                        <form id="createUserForm" class="admin-card dish-editor-form">
+                            <h3>Add New User Account</h3>
+                            <div class="editor-grid">
+                                <div class="field">
+                                    <label>Full Name</label>
+                                    <input type="text" id="newUserDisplay" placeholder="e.g., Prajwal M" required>
+                                </div>
+                                <div class="field">
+                                    <label>User ID (Login)</label>
+                                    <input type="text" id="newUserId" placeholder="e.g., prajwal" required>
+                                </div>
+                                <div class="field">
+                                    <label>Password</label>
+                                    <input type="text" id="newUserPass" placeholder="e.g., prajwal123" required>
+                                </div>
+                                <div class="field">
+                                    <label>Assigned Role</label>
+                                    <select id="newUserRole">
+                                        <option value="USER">Student / Home User</option>
+                                        <option value="ADMIN">Website Admin</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-generate" style="width:auto;padding:0 20px;">Create User Account</button>
+                        </form>
+
+                        <div class="admin-card">
+                            <div class="matrix-wrap" style="box-shadow:none;margin:0;">
+                                <table class="matrix-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>User ID</th>
+                                            <th>Role</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminUsersTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 6: STORE SETTINGS & DATA EXPORT -->
+                    <div id="adminTab-settings" class="admin-tab-pane hidden">
+                        <h2>Store Configuration, Delivery Rules &amp; CSV Backup</h2>
+                        <div class="admin-card">
+                            <form id="storeSettingsForm" class="editor-grid">
+                                <div class="field">
+                                    <label>Minimum Weekly Planner Budget (₹)</label>
+                                    <input type="number" id="cfgMinBudget" min="100" value="350" required>
+                                </div>
+                                <div class="field">
+                                    <label>Home Delivery Fee (₹)</label>
+                                    <input type="number" id="cfgDeliveryFee" min="0" value="25" required>
+                                </div>
+                                <div class="field">
+                                    <label>Free Delivery Above (₹)</label>
+                                    <input type="number" id="cfgFreeDeliveryThreshold" min="0" value="499" required>
+                                </div>
+                                <div class="field">
+                                    <label>Active Promo Code (10% Off)</label>
+                                    <input type="text" id="cfgPromoCode" value="STUDENT10" required>
+                                </div>
+                                <div class="field" style="display:flex;align-items:end;">
+                                    <button type="submit" class="btn-generate">Save Settings</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="admin-card">
+                            <h3>Database Export &amp; Reset</h3>
+                            <p style="font-size:13px;color:var(--muted);">Download your updated dish menu as <code>meals.csv</code> to commit into your VS Code repository.</p>
+                            <div class="editor-actions">
+                                <button type="button" id="exportCsvBtn" class="btn-outline">Download Updated meals.csv</button>
+                                <button type="button" id="clearAllOrdersBtn" class="btn-ghost">Clear Demo Order History</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- SLIDE-OVER SHOPPING CART & CHECKOUT DRAWER -->
+    <div id="cartDrawerBackdrop" class="modal-backdrop hidden">
+        <div class="cart-drawer">
+            <div class="modal-head">
+                <div>
+                    <h2>Your Food &amp; Grocery Cart</h2>
+                    <p>Review items, apply promo codes, and place your order.</p>
+                </div>
+                <button type="button" id="closeCartBtn" class="close-x">&times;</button>
+            </div>
+
+            <div class="cart-body" id="cartItemsContainer"></div>
+
+            <div class="cart-footer">
+                <div class="promo-row">
+                    <input type="text" id="promoInput" placeholder="Promo code (try STUDENT10)">
+                    <button type="button" id="applyPromoBtn" class="btn-outline">Apply</button>
+                </div>
+
+                <div class="bill-summary" id="cartBillSummary"></div>
+
+                <form id="checkoutForm" class="checkout-fields">
+                    <div class="editor-grid" style="margin-bottom:8px;">
+                        <div class="field">
+                            <label>Delivery Address / Hostel Room</label>
+                            <input type="text" id="deliveryAddress" value="Bengaluru — Student Hostel / Home" required>
+                        </div>
+                        <div class="field">
+                            <label>Payment Method</label>
+                            <select id="paymentMethod">
+                                <option value="UPI (GPay / PhonePe)">UPI (GPay / PhonePe)</option>
+                                <option value="Cash on Delivery">Cash on Delivery</option>
+                                <option value="Student Meal Card">Student Meal Card</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" id="clearCartBtn" class="btn-ghost">Clear Cart</button>
+                        <button type="submit" class="btn-generate" style="flex:1;">Place Order Now</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toastBanner" class="toast hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
