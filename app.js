@@ -121,37 +121,53 @@ function getGroceryRate(name, unit) {
 }
 
 function parseCsvText(text) {
-    const lines = text.split(/\r?\n/).slice(1).filter(l => l.trim() !== "");
-    return lines.map(line => {
-        const parts = line.split(",");
-        const ingredients = {};
-        parts[12].trim().split("|").forEach(pair => {
-            const [k, v] = pair.split(":");
-            if (k && v) ingredients[k.trim()] = v.trim();
-        });
-        const calories = parseInt(parts[5].trim(), 10);
-        const proteinGrams = parseInt(parts[6].trim(), 10);
-        const costInr = parseFloat(parts[10].trim());
-        return {
-            id: parseInt(parts[0].trim(), 10),
-            name: parts[1].trim(),
-            category: parts[2].trim(),
-            cuisine: parts[3].trim(),
-            dietType: parts[4].trim().toUpperCase(),
-            calories,
-            proteinGrams,
-            carbsGrams: parseInt(parts[7].trim(), 10),
-            fatGrams: parseInt(parts[8].trim(), 10),
-            prepMins: parseInt(parts[9].trim(), 10),
-            costInr,
-            imageUrl: parts[11].trim(),
-            caloriesPerRupee: costInr > 0 ? calories / costInr : 0,
-            proteinPerRupee: costInr > 0 ? proteinGrams / costInr : 0,
-            ingredients
-        };
-    });
-}
+  const safeStr = (val) => (val == null ? "" : String(val).trim());
+  const lines = safeStr(text)
+    .split(/\r?\n/)
+    .slice(1)
+    .filter((l) => safeStr(l) !== "");
 
+  return lines
+    .map((line) => {
+      const parts = line.split(",");
+      const ingredients = {};
+
+      safeStr(parts[12])
+        .split("|")
+        .forEach((pair) => {
+          const [k, v] = pair.split(":");
+          const key = safeStr(k);
+          const val = safeStr(v);
+          if (key && val) ingredients[key] = val;
+        });
+
+      const calories = parseInt(safeStr(parts[5]), 10) || 0;
+      const proteinGrams = parseInt(safeStr(parts[6]), 10) || 0;
+      const carbsGrams = parseInt(safeStr(parts[7]), 10) || 0;
+      const fatGrams = parseInt(safeStr(parts[8]), 10) || 0;
+      const prepMins = parseInt(safeStr(parts[9]), 10) || 0;
+      const costInr = parseFloat(safeStr(parts[10])) || 0;
+
+      return {
+        id: parseInt(safeStr(parts[0]), 10) || 0,
+        name: safeStr(parts[1]),
+        category: safeStr(parts[2]),
+        cuisine: safeStr(parts[3]),
+        dietType: safeStr(parts[4]).toUpperCase(),
+        calories,
+        proteinGrams,
+        carbsGrams,
+        fatGrams,
+        prepMins,
+        costInr,
+        imageUrl: safeStr(parts[11]),
+        caloriesPerRupee: costInr > 0 ? calories / costInr : 0,
+        proteinPerRupee: costInr > 0 ? proteinGrams / costInr : 0,
+        ingredients,
+      };
+    })
+    .filter((item) => item.name !== "");
+}
 async function initDataStores() {
     const res = await fetch("data/meals.csv");
     if (!res.ok) throw new Error("Could not load data/meals.csv");
