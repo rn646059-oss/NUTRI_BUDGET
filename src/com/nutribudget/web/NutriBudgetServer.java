@@ -4,7 +4,6 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
 import java.awt.Desktop;
-import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
@@ -13,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
 
 public class NutriBudgetServer {
     private static final int PORT = 8080;
@@ -30,6 +30,15 @@ public class NutriBudgetServer {
                     serveStaticFile(exchange, Paths.get("app.js"), "application/javascript; charset=UTF-8");
                 } else if ("/data/meals.csv".equals(requestPath)) {
                     serveStaticFile(exchange, Paths.get("data/meals.csv"), "text/csv; charset=UTF-8");
+                } else if ("/api/stats".equals(requestPath)) {
+                    try {
+                        List<String> lines = Files.readAllLines(Paths.get("data/meals.csv"), StandardCharsets.UTF_8);
+                        int totalMeals = Math.max(0, lines.size() - 1);
+                        String json = "{\"status\":\"ONLINE\",\"service\":\"NutriBudget Java Server\",\"totalCatalogMeals\":" + totalMeals + ",\"port\":" + PORT + "}";
+                        sendResponse(exchange, 200, "application/json; charset=UTF-8", json);
+                    } catch (Exception ex) {
+                        sendResponse(exchange, 500, "application/json; charset=UTF-8", "{\"status\":\"ERROR\",\"message\":\"Unable to load meal catalog\"}");
+                    }
                 } else {
                     sendResponse(exchange, 404, "text/plain; charset=UTF-8", "404 Not Found");
                 }
