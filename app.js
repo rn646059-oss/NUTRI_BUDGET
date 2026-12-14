@@ -1,6 +1,6 @@
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const KEYS = {
-    CATALOG: "nb_meals_v3",
+    CATALOG: "nb_meals_v9",
     GROCERY_PRICES: "nb_grocery_prices_v3",
     USERS: "nb_users_v3",
     ORDERS: "nb_orders_v3",
@@ -12,6 +12,135 @@ const DEFAULT_USERS = [
     { username: "admin", password: "admin123", role: "ADMIN", displayName: "Website Admin", active: true },
     { username: "rashmi", password: "rashmi123", role: "USER", displayName: "Rashmi N", active: true },
     { username: "student", password: "student123", role: "USER", displayName: "Hostel Student", active: true }
+];
+
+const FALLBACK_MEALS = [
+    {
+        id: 1, name: "Idli Sambar", category: "Breakfast", cuisine: "Indian", dietType: "VEG",
+        calories: 350, proteinGrams: 14, carbsGrams: 62, fatGrams: 5, prepMins: 15, costInr: 30,
+        imageUrl: "images/idli-sambar.png",
+        caloriesPerRupee: 350 / 30, proteinPerRupee: 14 / 30,
+        ingredients: { "Idli Batter": "0.15kg", "Toor Dal": "0.05kg" }
+    },
+    {
+        id: 2, name: "Masala Dosa", category: "Breakfast", cuisine: "Indian", dietType: "VEG",
+        calories: 420, proteinGrams: 11, carbsGrams: 66, fatGrams: 12, prepMins: 20, costInr: 40,
+        imageUrl: "images/masala-dosa.jpeg",
+        caloriesPerRupee: 420 / 40, proteinPerRupee: 11 / 40,
+        ingredients: { "Idli Batter": "0.15kg", "Potato": "0.10kg", "Cooking Oil": "0.01L" }
+    },
+    {
+        id: 3, name: "Aloo Paratha & Curd", category: "Breakfast", cuisine: "Indian", dietType: "VEG",
+        calories: 410, proteinGrams: 12, carbsGrams: 60, fatGrams: 13, prepMins: 20, costInr: 40,
+        imageUrl: "images/aloo-paratha.jpg",
+        caloriesPerRupee: 410 / 40, proteinPerRupee: 12 / 40,
+        ingredients: { "Whole Wheat Flour": "0.12kg", "Potato": "0.10kg", "Curd": "0.08kg" }
+    },
+    {
+        id: 4, name: "Boiled Eggs & Brown Bread", category: "Breakfast", cuisine: "Indian", dietType: "EGGETARIAN",
+        calories: 320, proteinGrams: 20, carbsGrams: 32, fatGrams: 12, prepMins: 10, costInr: 30,
+        imageUrl: "images/boiled-eggs.jpg",
+        caloriesPerRupee: 320 / 30, proteinPerRupee: 20 / 30,
+        ingredients: { "Eggs": "3pc", "Brown Bread": "2slices" }
+    },
+    {
+        id: 5, name: "Masala Omelette & Toast", category: "Breakfast", cuisine: "Continental", dietType: "EGGETARIAN",
+        calories: 360, proteinGrams: 21, carbsGrams: 28, fatGrams: 17, prepMins: 12, costInr: 35,
+        imageUrl: "images/omelette-toast.jpg",
+        caloriesPerRupee: 360 / 35, proteinPerRupee: 21 / 35,
+        ingredients: { "Eggs": "3pc", "Brown Bread": "2slices", "Onion": "0.04kg" }
+    },
+    {
+        id: 6, name: "Chicken Keema Paratha", category: "Breakfast", cuisine: "Indian", dietType: "NON_VEG",
+        calories: 460, proteinGrams: 28, carbsGrams: 48, fatGrams: 16, prepMins: 25, costInr: 55,
+        imageUrl: "images/keema-paratha.jpg",
+        caloriesPerRupee: 460 / 55, proteinPerRupee: 28 / 55,
+        ingredients: { "Whole Wheat Flour": "0.12kg", "Chicken Breast": "0.10kg", "Onion": "0.04kg" }
+    },
+    {
+        id: 7, name: "Veg Pulao & Raita", category: "Lunch", cuisine: "Indian", dietType: "VEG",
+        calories: 500, proteinGrams: 15, carbsGrams: 78, fatGrams: 13, prepMins: 25, costInr: 55,
+        imageUrl: "images/veg-pulao.jpg",
+        caloriesPerRupee: 500 / 55, proteinPerRupee: 15 / 55,
+        ingredients: { "Basmati Rice": "0.15kg", "Mixed Veg": "0.10kg", "Curd": "0.06kg" }
+    },
+    {
+        id: 8, name: "Paneer Butter Masala & Rice", category: "Lunch", cuisine: "Indian", dietType: "VEG",
+        calories: 580, proteinGrams: 24, carbsGrams: 68, fatGrams: 22, prepMins: 25, costInr: 75,
+        imageUrl: "images/paneer-butter-masala.jpg",
+        caloriesPerRupee: 580 / 75, proteinPerRupee: 24 / 75,
+        ingredients: { "Paneer": "0.10kg", "Rice": "0.14kg", "Tomato": "0.08kg" }
+    },
+    {
+        id: 9, name: "Rajma Chawal", category: "Lunch", cuisine: "Indian", dietType: "VEG",
+        calories: 520, proteinGrams: 20, carbsGrams: 84, fatGrams: 9, prepMins: 25, costInr: 50,
+        imageUrl: "images/rajma-chawal.jpg",
+        caloriesPerRupee: 520 / 50, proteinPerRupee: 20 / 50,
+        ingredients: { "Kidney Beans": "0.08kg", "Rice": "0.14kg", "Onion": "0.05kg" }
+    },
+    {
+        id: 10, name: "Egg Fried Rice", category: "Lunch", cuisine: "East Asian", dietType: "EGGETARIAN",
+        calories: 510, proteinGrams: 22, carbsGrams: 70, fatGrams: 15, prepMins: 20, costInr: 55,
+        imageUrl: "images/egg-fried-rice.jpg",
+        caloriesPerRupee: 510 / 55, proteinPerRupee: 22 / 55,
+        ingredients: { "Rice": "0.15kg", "Eggs": "2pc", "Carrot": "0.05kg" }
+    },
+    {
+        id: 11, name: "Chicken Curry & Steamed Rice", category: "Lunch", cuisine: "Indian", dietType: "NON_VEG",
+        calories: 590, proteinGrams: 36, carbsGrams: 68, fatGrams: 18, prepMins: 30, costInr: 80,
+        imageUrl: "images/chicken-curry.jpg",
+        caloriesPerRupee: 590 / 80, proteinPerRupee: 36 / 80,
+        ingredients: { "Chicken Breast": "0.15kg", "Rice": "0.15kg", "Onion": "0.06kg" }
+    },
+    {
+        id: 12, name: "Grilled Chicken Bowl", category: "Lunch", cuisine: "Continental", dietType: "NON_VEG",
+        calories: 540, proteinGrams: 40, carbsGrams: 52, fatGrams: 16, prepMins: 25, costInr: 85,
+        imageUrl: "images/grilled-chicken.jpg",
+        caloriesPerRupee: 540 / 85, proteinPerRupee: 40 / 85,
+        ingredients: { "Chicken Breast": "0.16kg", "Brown Rice": "0.13kg", "Broccoli": "0.08kg" }
+    },
+    {
+        id: 13, name: "Dal Khichdi", category: "Dinner", cuisine: "Indian", dietType: "VEG",
+        calories: 440, proteinGrams: 18, carbsGrams: 68, fatGrams: 9, prepMins: 20, costInr: 40,
+        imageUrl: "images/dal-khichdi.jpg",
+        caloriesPerRupee: 440 / 40, proteinPerRupee: 18 / 40,
+        ingredients: { "Rice": "0.11kg", "Moong Dal": "0.06kg", "Ghee": "0.01L" }
+    },
+    {
+        id: 14, name: "Curd Rice & Papad", category: "Dinner", cuisine: "Indian", dietType: "VEG",
+        calories: 390, proteinGrams: 13, carbsGrams: 60, fatGrams: 10, prepMins: 10, costInr: 35,
+        imageUrl: "images/curd-rice.jpg",
+        caloriesPerRupee: 390 / 35, proteinPerRupee: 13 / 35,
+        ingredients: { "Rice": "0.13kg", "Curd": "0.12kg", "Papad": "1pc" }
+    },
+    {
+        id: 15, name: "Chapati & Mixed Veg Curry", category: "Dinner", cuisine: "Indian", dietType: "VEG",
+        calories: 430, proteinGrams: 14, carbsGrams: 66, fatGrams: 11, prepMins: 20, costInr: 45,
+        imageUrl: "images/chapati-veg.jpg",
+        caloriesPerRupee: 430 / 45, proteinPerRupee: 14 / 45,
+        ingredients: { "Whole Wheat Flour": "0.11kg", "Mixed Veg": "0.12kg" }
+    },
+    {
+        id: 16, name: "Egg Curry & Chapati", category: "Dinner", cuisine: "Indian", dietType: "EGGETARIAN",
+        calories: 480, proteinGrams: 24, carbsGrams: 54, fatGrams: 18, prepMins: 20, costInr: 50,
+        imageUrl: "images/egg-curry.jpg",
+        caloriesPerRupee: 480 / 50, proteinPerRupee: 24 / 50,
+        ingredients: { "Eggs": "2pc", "Whole Wheat Flour": "0.10kg", "Tomato": "0.07kg" }
+    },
+    {
+        id: 17, name: "Chicken Biryani", category: "Dinner", cuisine: "Indian", dietType: "NON_VEG",
+        calories: 610, proteinGrams: 34, carbsGrams: 72, fatGrams: 20, prepMins: 30, costInr: 85,
+        imageUrl: "images/chicken-biryani.jpg",
+        caloriesPerRupee: 610 / 85, proteinPerRupee: 34 / 85,
+        ingredients: { "Chicken Breast": "0.15kg", "Basmati Rice": "0.15kg", "Curd": "0.05kg" }
+    },
+    {
+        id: 18, name: "Pepper Chicken & Chapati", category: "Dinner", cuisine: "Indian", dietType: "NON_VEG",
+        calories: 510, proteinGrams: 35, carbsGrams: 50, fatGrams: 17, prepMins: 25, costInr: 75,
+        imageUrl: "images/pepper-chicken.jpg",
+        caloriesPerRupee: 510 / 75, proteinPerRupee: 35 / 75,
+        ingredients: { "Chicken Breast": "0.15kg", "Whole Wheat Flour": "0.10kg", "Onion": "0.05kg" }
+    }
 ];
 
 const DEFAULT_GROCERY_PRICES = {
@@ -62,10 +191,10 @@ const DEFAULT_SETTINGS = {
 };
 
 let activeSession = null;
-let defaultCatalog = [];
-let mealCatalog = [];
-let groceryCatalog = {};
-let userAccounts = [];
+let defaultCatalog = [...FALLBACK_MEALS];
+let mealCatalog = [...FALLBACK_MEALS];
+let groceryCatalog = JSON.parse(JSON.stringify(DEFAULT_GROCERY_PRICES));
+let userAccounts = JSON.parse(JSON.stringify(DEFAULT_USERS));
 let ordersList = [];
 let storeSettings = { ...DEFAULT_SETTINGS };
 
@@ -74,9 +203,18 @@ let pantryChecked = new Set();
 let groceryFilterMode = "ALL";
 let lastConfig = { budget: 1100, calories: 1450, cuisine: "ALL", diet: "ALL", goal: "BALANCED" };
 
-let cart = []; // { id, type: 'MEAL'|'GROCERY', name, unitLabel, unitPrice, qty }
+let cart = [];
 let appliedPromo = false;
 let activeStoreTab = "MEALS";
+
+function safeJsonParse(raw, fallback) {
+    if (!raw) return fallback;
+    try {
+        return JSON.parse(raw);
+    } catch {
+        return fallback;
+    }
+}
 
 function showToast(msg) {
     const t = document.getElementById("toastBanner");
@@ -87,23 +225,132 @@ function showToast(msg) {
     window.__toastTimer = setTimeout(() => t.classList.add("hidden"), 2500);
 }
 
+function getDishEmoji(name) {
+    const n = (name || "").toLowerCase();
+    const rules = [
+        [/biryani|pulao|fried rice/, "🍛"],
+        [/noodle|stir-fry|stir fry/, "🍜"],
+        [/upma|oats/, "🥣"],
+        [/idli/, "🍚"],
+        [/dosa|paratha|chapati|roti/, "🫓"],
+        [/omelette|bhurji|egg/, "🍳"],
+        [/paneer/, "🧀"],
+        [/chicken/, "🍗"],
+        [/curd rice/, "🍚"],
+        [/dal|rajma|khichdi|curry/, "🍲"],
+        [/toast|bread/, "🍞"]
+    ];
+    for (const [re, emoji] of rules) if (re.test(n)) return emoji;
+    return "🍽️";
+}
+
 function buildFallbackDishSvg(name, cuisine) {
     const colors = {
-        Indian: ["#ea580c", "#fef3c7"],
+        Indian: ["#ea580c", "#fff1d6"],
         Mediterranean: ["#0284c7", "#e0f2fe"],
         "East Asian": ["#dc2626", "#fee2e2"],
         Mexican: ["#16a34a", "#dcfce7"],
         Continental: ["#7c3aed", "#ede9fe"]
     };
     const [fg, bg] = colors[cuisine] || ["#0d9488", "#ccfbf1"];
-    const initials = (name || "NB").split(" ").slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
-        <rect width="200" height="200" fill="${bg}"/>
-        <circle cx="100" cy="92" r="56" fill="#ffffff" stroke="${fg}" stroke-width="6"/>
-        <text x="100" y="102" font-family="Arial,sans-serif" font-size="30" font-weight="bold" fill="${fg}" text-anchor="middle">${initials}</text>
-        <text x="100" y="176" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="${fg}" text-anchor="middle">${cuisine || "Meal"}</text>
+    const emoji = getDishEmoji(name);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="${bg}"/><stop offset="1" stop-color="#ffffff"/>
+        </linearGradient></defs>
+        <rect width="400" height="300" fill="url(#g)"/>
+        <circle cx="200" cy="140" r="92" fill="#ffffff" stroke="${fg}" stroke-width="5" opacity="0.95"/>
+        <text x="200" y="176" font-size="100" text-anchor="middle">${emoji}</text>
+        <text x="200" y="272" font-family="Arial,sans-serif" font-size="20" font-weight="bold" fill="${fg}" text-anchor="middle">${cuisine || "Meal"}</text>
     </svg>`;
     return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
+
+/* ==================== MEAL IMAGES ==================== */
+const MEAL_IMAGE_KEYWORDS = {
+    "vegetable oats upma": "upma",
+    "idli sambar": "idli",
+    "masala dosa": "dosa",
+    "aloo paratha & curd": "paratha",
+    "boiled eggs & brown bread": "boiled,eggs",
+    "masala omelette & toast": "omelette",
+    "chicken keema paratha": "paratha",
+    "veg pulao & raita": "pulao",
+    "paneer butter masala & rice": "paneer",
+    "rajma chawal": "rajma",
+    "egg fried rice": "fried,rice",
+    "chicken curry & steamed rice": "chicken,curry",
+    "grilled chicken bowl": "grilled,chicken",
+    "dal khichdi": "khichdi",
+    "curd rice & papad": "curd,rice",
+    "chapati & mixed veg curry": "chapati",
+    "egg curry & chapati": "egg,curry",
+    "chicken biryani": "biryani",
+    "pepper chicken & chapati": "pepper,chicken",
+    "dal tadka & steamed rice": "dal,rice",
+    "paneer bhurji & roti": "paneer",
+    "grilled chicken & brown rice": "grilled,chicken",
+    "moong dal khichdi & curd": "khichdi",
+    "rajma & jeera rice": "rajma",
+    "chicken stir-fry & noodles/rice": "stirfry,chicken",
+    "egg bhurji & toast": "egg,toast"
+};
+
+function isDirectImageUrl(u) {
+    if (!u) return false;
+    return /\.(jpe?g|png|webp|gif|avif|svg)(\?.*)?$/i.test(u) ||
+        /^https:\/\/(images\.unsplash\.com|upload\.wikimedia\.org|images\.pexels\.com|loremflickr\.com)\//i.test(u) ||
+        /^data:image\//i.test(u);
+}
+
+function getMealImageSources(meal) {
+    const sources = [];
+    const own = (meal.imageUrl || "").trim();
+    if (isDirectImageUrl(own)) sources.push(own);
+
+    let kw = MEAL_IMAGE_KEYWORDS[(meal.name || "").toLowerCase()];
+    if (!kw) {
+        kw = (meal.name || "food").toLowerCase()
+            .replace(/[^a-z\s&/]/g, "")
+            .split(/&|\//)[0].trim()
+            .split(/\s+/).slice(0, 2).join(",") || "meal";
+    }
+    sources.push(`https://loremflickr.com/400/300/${encodeURIComponent(kw)},food/all?lock=${meal.id}`);
+    return sources;
+}
+
+function getMealImage(meal) {
+    return getMealImageSources(meal)[0];
+}
+
+function mealImgError(img) {
+    const meal = mealCatalog.find(m => String(m.id) === img.dataset.mid) ||
+                 defaultCatalog.find(m => String(m.id) === img.dataset.mid);
+    const step = (parseInt(img.dataset.step, 10) || 0) + 1;
+    const sources = meal ? getMealImageSources(meal) : [];
+    if (meal && step < sources.length) {
+        img.dataset.step = step;
+        img.src = sources[step];
+    } else {
+        img.onerror = null;
+        img.dataset.done = "1";
+        img.src = buildFallbackDishSvg(meal ? meal.name : "NB", meal ? meal.cuisine : "");
+    }
+}
+
+function startImageWatchdog() {
+    const watch = img => {
+        if (!img.dataset || img.dataset.mid === undefined || img.dataset.watched) return;
+        img.dataset.watched = "1";
+        setTimeout(() => {
+            if (img.dataset.done !== "1" && (!img.complete || img.naturalWidth === 0)) mealImgError(img);
+        }, 4000);
+    };
+    new MutationObserver(muts => muts.forEach(m => m.addedNodes.forEach(n => {
+        if (n.nodeType !== 1) return;
+        if (n.tagName === "IMG") watch(n);
+        n.querySelectorAll && n.querySelectorAll("img[data-mid]").forEach(watch);
+    }))).observe(document.body, { childList: true, subtree: true });
 }
 
 function classifyAisle(name) {
@@ -125,52 +372,43 @@ function parseCsvText(text) {
     const safeStr = (val) => (val == null ? "" : String(val).trim());
     const lines = safeStr(text)
         .split(/\r?\n/)
+        .slice(1)
         .filter((l) => safeStr(l) !== "");
 
-    if (lines.length <= 1) return [];
-
-    const categories = ["Breakfast", "Lunch", "Dinner"];
-
     return lines
-        .slice(1)
         .map((line, idx) => {
             const parts = line.split(",").map(safeStr);
-            const name = parts[0] || "";
-            const cuisine = parts[1] || "Indian";
-            const dietType = (parts[2] || "VEG").toUpperCase();
-            const calories = parseInt(parts[3], 10) || 350;
-            const costInr = parseFloat(parts[4]) || 35;
-            const rawIngredients = parts[5] || "";
-
             const ingredients = {};
-            rawIngredients.split(";").forEach((ing) => {
-                const item = safeStr(ing);
-                if (!item) return;
-                if (item.includes(":")) {
-                    const [k, v] = item.split(":");
-                    if (safeStr(k) && safeStr(v)) ingredients[safeStr(k)] = safeStr(v);
-                } else {
-                    ingredients[item] = "0.10kg";
-                }
-            });
 
-            const proteinGrams = Math.max(8, Math.round((calories * 0.18) / 4));
-            const carbsGrams = Math.max(20, Math.round((calories * 0.55) / 4));
-            const fatGrams = Math.max(5, Math.round((calories * 0.27) / 9));
+            safeStr(parts[12])
+                .split("|")
+                .forEach((pair) => {
+                    const [k, v] = pair.split(":");
+                    const key = safeStr(k);
+                    const val = safeStr(v);
+                    if (key && val) ingredients[key] = val;
+                });
+
+            const calories = parseInt(safeStr(parts[5]), 10) || 0;
+            const proteinGrams = parseInt(safeStr(parts[6]), 10) || 0;
+            const carbsGrams = parseInt(safeStr(parts[7]), 10) || 0;
+            const fatGrams = parseInt(safeStr(parts[8]), 10) || 0;
+            const prepMins = parseInt(safeStr(parts[9]), 10) || 0;
+            const costInr = parseFloat(safeStr(parts[10])) || 0;
 
             return {
-                id: idx + 1,
-                name,
-                category: categories[idx % categories.length],
-                cuisine,
-                dietType,
+                id: parseInt(safeStr(parts[0]), 10) || (idx + 1),
+                name: safeStr(parts[1]),
+                category: safeStr(parts[2]) || "Lunch",
+                cuisine: safeStr(parts[3]) || "Indian",
+                dietType: (safeStr(parts[4]) || "VEG").toUpperCase().replace("-", "_"),
                 calories,
                 proteinGrams,
                 carbsGrams,
                 fatGrams,
-                prepMins: 20,
+                prepMins,
                 costInr,
-                imageUrl: "",
+                imageUrl: safeStr(parts[11]),
                 caloriesPerRupee: costInr > 0 ? calories / costInr : 0,
                 proteinPerRupee: costInr > 0 ? proteinGrams / costInr : 0,
                 ingredients
@@ -180,27 +418,46 @@ function parseCsvText(text) {
 }
 
 async function initDataStores() {
-    const res = await fetch("data/meals.csv");
-    if (!res.ok) throw new Error("Could not load data/meals.csv");
-    defaultCatalog = parseCsvText(await res.text());
+    try {
+        const res = await fetch("data/meals.csv");
+        if (res.ok) {
+            const parsedCsv = parseCsvText(await res.text());
+            if (parsedCsv.length > 0) {
+                defaultCatalog = parsedCsv;
+            }
+        }
+    } catch {
+        // Keep FALLBACK_MEALS if fetch fails
+    }
 
-    const savedCatalog = JSON.parse(localStorage.getItem(KEYS.CATALOG) || "null");
+    const savedCatalog = safeJsonParse(localStorage.getItem(KEYS.CATALOG), null);
     mealCatalog = Array.isArray(savedCatalog) && savedCatalog.length > 0
         ? savedCatalog
         : [...defaultCatalog];
 
-    groceryCatalog = JSON.parse(localStorage.getItem(KEYS.GROCERY_PRICES) || "null") || JSON.parse(JSON.stringify(DEFAULT_GROCERY_PRICES));
-    userAccounts = JSON.parse(localStorage.getItem(KEYS.USERS) || "null") || JSON.parse(JSON.stringify(DEFAULT_USERS));
-    ordersList = JSON.parse(localStorage.getItem(KEYS.ORDERS) || "null") || [];
-    storeSettings = JSON.parse(localStorage.getItem(KEYS.SETTINGS) || "null") || { ...DEFAULT_SETTINGS };
+    groceryCatalog = safeJsonParse(localStorage.getItem(KEYS.GROCERY_PRICES), null) || JSON.parse(JSON.stringify(DEFAULT_GROCERY_PRICES));
+
+    const savedUsers = safeJsonParse(localStorage.getItem(KEYS.USERS), null);
+    userAccounts = Array.isArray(savedUsers) && savedUsers.length > 0
+        ? savedUsers
+        : JSON.parse(JSON.stringify(DEFAULT_USERS));
+
+    const savedOrders = safeJsonParse(localStorage.getItem(KEYS.ORDERS), null);
+    ordersList = Array.isArray(savedOrders) ? savedOrders : [];
+
+    storeSettings = safeJsonParse(localStorage.getItem(KEYS.SETTINGS), null) || { ...DEFAULT_SETTINGS };
 }
 
 function saveAllState() {
-    localStorage.setItem(KEYS.CATALOG, JSON.stringify(mealCatalog));
-    localStorage.setItem(KEYS.GROCERY_PRICES, JSON.stringify(groceryCatalog));
-    localStorage.setItem(KEYS.USERS, JSON.stringify(userAccounts));
-    localStorage.setItem(KEYS.ORDERS, JSON.stringify(ordersList));
-    localStorage.setItem(KEYS.SETTINGS, JSON.stringify(storeSettings));
+    try {
+        localStorage.setItem(KEYS.CATALOG, JSON.stringify(mealCatalog));
+        localStorage.setItem(KEYS.GROCERY_PRICES, JSON.stringify(groceryCatalog));
+        localStorage.setItem(KEYS.USERS, JSON.stringify(userAccounts));
+        localStorage.setItem(KEYS.ORDERS, JSON.stringify(ordersList));
+        localStorage.setItem(KEYS.SETTINGS, JSON.stringify(storeSettings));
+    } catch {
+        // Ignore storage quota errors
+    }
     const countEl = document.getElementById("modalDishCount");
     if (countEl) countEl.textContent = mealCatalog.length;
 }
@@ -208,7 +465,8 @@ function saveAllState() {
 /* ==================== NAVIGATION & AUTH ==================== */
 function switchView(viewId) {
     document.querySelectorAll(".view-section").forEach(sec => sec.classList.add("hidden"));
-    document.getElementById(viewId).classList.remove("hidden");
+    const targetSec = document.getElementById(viewId);
+    if (targetSec) targetSec.classList.remove("hidden");
 
     document.querySelectorAll(".nav-tab").forEach(tab => {
         tab.classList.toggle("active", tab.dataset.view === viewId);
@@ -221,7 +479,11 @@ function switchView(viewId) {
 
 function applySessionUI(session) {
     activeSession = session;
-    sessionStorage.setItem(KEYS.SESSION, JSON.stringify(session));
+    try {
+        sessionStorage.setItem(KEYS.SESSION, JSON.stringify(session));
+    } catch {
+        // Ignore storage errors
+    }
 
     document.getElementById("authGate").classList.add("hidden");
     document.getElementById("appShell").classList.remove("hidden");
@@ -244,14 +506,20 @@ function applySessionUI(session) {
         buildSchedule(1100, 1450, "ALL", "ALL", "BALANCED");
     } catch (err) {
         const box = document.getElementById("errorBanner");
-        box.textContent = err.message;
-        box.classList.remove("hidden");
+        if (box) {
+            box.textContent = err.message;
+            box.classList.remove("hidden");
+        }
     }
 }
 
 function handleSignOut() {
     activeSession = null;
-    sessionStorage.removeItem(KEYS.SESSION);
+    try {
+        sessionStorage.removeItem(KEYS.SESSION);
+    } catch {
+        // Ignore storage errors
+    }
     cart = [];
     pantryChecked.clear();
     currentSchedule = [];
@@ -271,9 +539,10 @@ function handleSignOut() {
 /* ==================== MEAL PLANNER ENGINE ==================== */
 function matchesDiet(meal, dietMode) {
     if (!meal) return false;
-    const d = (meal.dietType || "").toUpperCase();
+    const d = (meal.dietType || "").toUpperCase().replace("-", "_");
     if (dietMode === "VEG") return d === "VEG";
     if (dietMode === "EGGETARIAN") return d === "VEG" || d === "EGGETARIAN";
+    if (dietMode === "NON_VEG") return d === "NON_VEG";
     return true;
 }
 
@@ -281,7 +550,6 @@ function getEligibleMeals(category, cuisineMode, dietMode) {
     const validCatalog = (mealCatalog && mealCatalog.length > 0) ? mealCatalog : defaultCatalog;
     if (!validCatalog || validCatalog.length === 0) return [];
 
-    // 1. Exact category + cuisine + diet
     let list = validCatalog.filter(m =>
         m &&
         (m.category || "").toLowerCase() === category.toLowerCase() &&
@@ -289,7 +557,6 @@ function getEligibleMeals(category, cuisineMode, dietMode) {
         matchesDiet(m, dietMode)
     );
 
-    // 2. Fallback: relax cuisine, keep category + diet
     if (list.length === 0) {
         list = validCatalog.filter(m =>
             m &&
@@ -298,7 +565,6 @@ function getEligibleMeals(category, cuisineMode, dietMode) {
         );
     }
 
-    // 3. Fallback: relax diet, keep category
     if (list.length === 0) {
         list = validCatalog.filter(m =>
             m &&
@@ -306,7 +572,6 @@ function getEligibleMeals(category, cuisineMode, dietMode) {
         );
     }
 
-    // 4. Final fallback: any valid meal in catalog so it never returns empty
     if (list.length === 0) {
         list = validCatalog.filter(Boolean);
     }
@@ -472,8 +737,9 @@ function refreshDashboard() {
 }
 
 function getDietPill(dietType) {
-    if (dietType === "VEG") return `<span class="diet-pill pill-veg">VEG</span>`;
-    if (dietType === "EGGETARIAN") return `<span class="diet-pill pill-egg">EGG</span>`;
+    const d = (dietType || "").toUpperCase().replace("-", "_");
+    if (d === "VEG") return `<span class="diet-pill pill-veg">VEG</span>`;
+    if (d === "EGGETARIAN") return `<span class="diet-pill pill-egg">EGG</span>`;
     return `<span class="diet-pill pill-nonveg">NON-VEG</span>`;
 }
 
@@ -495,11 +761,10 @@ function renderScheduleViews() {
                 <span class="day-badge">₹${dayCost.toFixed(0)} &bull; ${dayCal} kcal</span>
             </div>
             ${dayObj.meals.map((m, sIdx) => {
-                const fallback = buildFallbackDishSvg(m.name, m.cuisine);
                 return `
                     <div class="slot">
                         <div class="meal-thumb-wrap">
-                            <img class="meal-thumb" src="${m.imageUrl || fallback}" alt="${m.name}" onerror="this.onerror=null;this.src='${fallback}';">
+                            <img class="meal-thumb" src="${getMealImage(m)}" data-mid="${m.id}" data-step="0" loading="lazy" referrerpolicy="no-referrer" alt="${m.name}" onerror="mealImgError(this)">
                             <span class="cuisine-tag">${m.cuisine}</span>
                         </div>
                         <div class="slot-body">
@@ -590,9 +855,8 @@ function renderGroceries() {
 function renderStoreCatalog() {
     const grid = document.getElementById("storeCatalogGrid");
     const q = document.getElementById("storeSearchInput").value.trim().toLowerCase();
-    const sub = document.getElementById("storeSubFilter").value;
-
     const subSelect = document.getElementById("storeSubFilter");
+
     if (activeStoreTab === "MEALS") {
         if (subSelect.dataset.mode !== "MEALS") {
             subSelect.dataset.mode = "MEALS";
@@ -602,20 +866,26 @@ function renderStoreCatalog() {
                 <option value="Lunch">Lunch</option>
                 <option value="Dinner">Dinner</option>
                 <option value="VEG">Pure Veg Only</option>
+                <option value="EGGETARIAN">Eggetarian</option>
+                <option value="NON_VEG">Non-Veg Only</option>
             `;
+            subSelect.value = "ALL";
         }
+        const sub = subSelect.value;
         const filtered = mealCatalog.filter(m => {
+            const diet = (m.dietType || "").toUpperCase().replace("-", "_");
             if (q && !m.name.toLowerCase().includes(q) && !m.cuisine.toLowerCase().includes(q)) return false;
-            if (sub === "VEG") return m.dietType === "VEG";
+            if (sub === "VEG") return diet === "VEG";
+            if (sub === "EGGETARIAN") return diet === "EGGETARIAN";
+            if (sub === "NON_VEG") return diet === "NON_VEG";
             if (sub !== "ALL" && m.category !== sub) return false;
             return true;
         });
 
         grid.innerHTML = filtered.map(m => {
-            const fallback = buildFallbackDishSvg(m.name, m.cuisine);
             return `
                 <div class="store-card">
-                    <img src="${m.imageUrl || fallback}" alt="${m.name}" onerror="this.onerror=null;this.src='${fallback}';">
+                    <img src="${getMealImage(m)}" data-mid="${m.id}" data-step="0" loading="lazy" referrerpolicy="no-referrer" alt="${m.name}" onerror="mealImgError(this)">
                     <div class="store-card-body">
                         <div>
                             <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -643,7 +913,9 @@ function renderStoreCatalog() {
                 <option value="Fresh Vegetables & Fruits">Fresh Vegetables &amp; Fruits</option>
                 <option value="Cooking Oils, Nuts & Spices">Cooking Oils, Nuts &amp; Spices</option>
             `;
+            subSelect.value = "ALL";
         }
+        const sub = subSelect.value;
         const entries = Object.entries(groceryCatalog).filter(([name, info]) => {
             if (q && !name.toLowerCase().includes(q)) return false;
             if (sub !== "ALL" && info.aisle !== sub) return false;
@@ -893,10 +1165,9 @@ function renderAdminDishes(filterText = "") {
     );
     document.getElementById("modalDishCount").textContent = mealCatalog.length;
     document.getElementById("catalogTableContainer").innerHTML = filtered.map(m => {
-        const fallback = buildFallbackDishSvg(m.name, m.cuisine);
         return `
             <div class="cat-item">
-                <img src="${m.imageUrl || fallback}" alt="${m.name}" onerror="this.onerror=null;this.src='${fallback}';">
+                <img src="${getMealImage(m)}" data-mid="${m.id}" data-step="0" loading="lazy" referrerpolicy="no-referrer" alt="${m.name}" onerror="mealImgError(this)">
                 <div class="cat-info">
                     <strong title="${m.name}">${m.name}</strong>
                     <small>${m.cuisine} &bull; ${m.category} &bull; ${m.dietType}</small>
@@ -1081,29 +1352,30 @@ function exportCatalogCsv() {
 }
 
 /* ==================== BOOTSTRAP ==================== */
-document.addEventListener("DOMContentLoaded", async () => {
-    try {
-        await initDataStores();
-    } catch (e) {
-        alert("Startup error: " + e.message);
-    }
+async function initApp() {
+    startImageWatchdog();
+    await initDataStores();
 
-    const savedSessionRaw = sessionStorage.getItem(KEYS.SESSION);
-    if (savedSessionRaw) {
-        try {
-            const parsed = JSON.parse(savedSessionRaw);
-            const validUser = parsed && userAccounts.find(u => u.username === parsed.username && u.role === parsed.role && u.active);
-            if (validUser) {
-                applySessionUI({ username: validUser.username, role: validUser.role, displayName: validUser.displayName });
-            } else {
+    const savedSession = safeJsonParse(sessionStorage.getItem(KEYS.SESSION), null);
+    if (savedSession) {
+        const validUser = userAccounts.find(
+            u => u.username === savedSession.username && u.role === savedSession.role && u.active
+        );
+        if (validUser) {
+            applySessionUI({
+                username: validUser.username,
+                role: validUser.role,
+                displayName: validUser.displayName
+            });
+        } else {
+            try {
                 sessionStorage.removeItem(KEYS.SESSION);
+            } catch {
+                // Ignore storage errors
             }
-        } catch {
-            sessionStorage.removeItem(KEYS.SESSION);
         }
     }
 
-    // Switch between Sign In and Create Account forms
     document.querySelectorAll(".auth-mode-btn").forEach(btn => {
         btn.addEventListener("click", () => {
             document.querySelectorAll(".auth-mode-btn").forEach(b => b.classList.remove("active"));
@@ -1117,13 +1389,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     });
 
-    // Show Admin Invite Code input only if user chooses Website Admin during registration
     document.getElementById("signupRole").addEventListener("change", e => {
         const isAdminRole = e.target.value === "ADMIN";
         document.getElementById("adminInviteField").classList.toggle("hidden", !isAdminRole);
     });
 
-    // Create Account (Sign Up) submit handler
     document.getElementById("signupForm").addEventListener("submit", e => {
         e.preventDefault();
         const errBox = document.getElementById("signupError");
@@ -1175,7 +1445,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         applySessionUI({ username: newAccount.username, role: newAccount.role, displayName: newAccount.displayName });
     });
 
-    // Demo login buttons
     document.querySelectorAll(".demo-btn").forEach(btn => {
         btn.addEventListener("click", () => {
             document.querySelectorAll(".auth-mode-btn").forEach(b => b.classList.toggle("active", b.dataset.authmode === "login"));
@@ -1188,7 +1457,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     });
 
-    // Login submit
     document.getElementById("loginForm").addEventListener("submit", e => {
         e.preventDefault();
         const role = document.getElementById("loginRole").value;
@@ -1212,12 +1480,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     document.getElementById("logoutBtn").addEventListener("click", handleSignOut);
 
-    // Top Nav Tabs
     document.querySelectorAll(".nav-tab").forEach(tab => {
         tab.addEventListener("click", () => switchView(tab.dataset.view));
     });
 
-    // Admin Sub-Tabs
     document.querySelectorAll(".admin-nav-btn").forEach(btn => {
         btn.addEventListener("click", () => {
             document.querySelectorAll(".admin-nav-btn").forEach(b => b.classList.remove("active"));
@@ -1227,18 +1493,16 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     });
 
-    // Planner presets & form
     document.querySelectorAll(".chip").forEach(chip => {
         chip.addEventListener("click", () => {
             document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
             chip.classList.add("active");
             document.getElementById("budget").value = chip.dataset.budget;
             document.getElementById("calories").value = chip.dataset.calories;
-            document.getElementById("cuisine").value = chip.dataset.cuisine;
             document.getElementById("diet").value = chip.dataset.diet;
             document.getElementById("goal").value = chip.dataset.goal;
             try {
-                buildSchedule(parseFloat(chip.dataset.budget), parseInt(chip.dataset.calories, 10), chip.dataset.cuisine, chip.dataset.diet, chip.dataset.goal);
+                buildSchedule(parseFloat(chip.dataset.budget), parseInt(chip.dataset.calories, 10), "ALL", chip.dataset.diet, chip.dataset.goal);
             } catch (err) {
                 const box = document.getElementById("errorBanner");
                 box.textContent = err.message;
@@ -1253,7 +1517,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             buildSchedule(
                 parseFloat(document.getElementById("budget").value),
                 parseInt(document.getElementById("calories").value, 10),
-                document.getElementById("cuisine").value,
+                "ALL",
                 document.getElementById("diet").value,
                 document.getElementById("goal").value
             );
@@ -1264,7 +1528,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     });
 
-    // Card vs Table View
     document.querySelectorAll(".seg-btn[data-mode]").forEach(btn => {
         btn.addEventListener("click", () => {
             document.querySelectorAll(".seg-btn[data-mode]").forEach(b => b.classList.remove("active"));
@@ -1275,7 +1538,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     });
 
-    // Grocery Filter Tabs
     document.querySelectorAll(".g-tab").forEach(tab => {
         tab.addEventListener("click", () => {
             document.querySelectorAll(".g-tab").forEach(t => t.classList.remove("active"));
@@ -1301,7 +1563,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("buyAllWeekGroceriesBtn").addEventListener("click", addUncheckedGroceriesToCart);
     document.getElementById("addUncheckedToCartBtn").addEventListener("click", addUncheckedGroceriesToCart);
 
-    // Storefront tabs & filters
     document.querySelectorAll(".store-tab-btn").forEach(btn => {
         btn.addEventListener("click", () => {
             document.querySelectorAll(".store-tab-btn").forEach(b => b.classList.remove("active"));
@@ -1313,7 +1574,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("storeSearchInput").addEventListener("input", renderStoreCatalog);
     document.getElementById("storeSubFilter").addEventListener("change", renderStoreCatalog);
 
-    // Cart Drawer & Checkout
     document.getElementById("openCartBtn").addEventListener("click", openCartDrawer);
     document.getElementById("closeCartBtn").addEventListener("click", () => document.getElementById("cartDrawerBackdrop").classList.add("hidden"));
     document.getElementById("clearCartBtn").addEventListener("click", () => {
@@ -1369,7 +1629,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         switchView("ordersView");
     });
 
-    // Admin Dish Form
     document.getElementById("dishForm").addEventListener("submit", e => {
         e.preventDefault();
         const editId = document.getElementById("editDishId").value;
@@ -1421,10 +1680,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         mealCatalog = [...defaultCatalog];
         saveAllState();
         renderAdminDishes();
-        showToast("Default 30 dishes restored");
+        showToast("Default catalog restored");
     });
 
-    // Admin Grocery Form
     document.getElementById("groceryItemForm").addEventListener("submit", e => {
         e.preventDefault();
         const name = document.getElementById("gItemName").value.trim();
@@ -1441,7 +1699,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         showToast(`Grocery item "${name}" saved!`);
     });
 
-    // Admin Create User Form
     document.getElementById("createUserForm").addEventListener("submit", e => {
         e.preventDefault();
         const username = document.getElementById("newUserId").value.trim().toLowerCase();
@@ -1462,7 +1719,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         showToast(`Created account for ${username}`);
     });
 
-    // Admin Store Settings Form
     document.getElementById("storeSettingsForm").addEventListener("submit", e => {
         e.preventDefault();
         storeSettings.minBudget = parseFloat(document.getElementById("cfgMinBudget").value);
@@ -1481,4 +1737,24 @@ document.addEventListener("DOMContentLoaded", async () => {
         updateOrderCountBadge();
         showToast("Order history cleared");
     });
-});
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+        initApp().catch(err => {
+            const box = document.getElementById("loginError");
+            if (box) {
+                box.textContent = "Initialization error: " + err.message;
+                box.classList.remove("hidden");
+            }
+        });
+    });
+} else {
+    initApp().catch(err => {
+        const box = document.getElementById("loginError");
+        if (box) {
+            box.textContent = "Initialization error: " + err.message;
+            box.classList.remove("hidden");
+        }
+    });
+}

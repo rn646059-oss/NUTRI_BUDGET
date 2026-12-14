@@ -151,9 +151,9 @@
                         <p>Set your budget, generate a 7-day plan, and buy either the prepared meals or raw groceries in one click.</p>
                     </div>
                     <div class="preset-group">
-                        <button type="button" class="chip active" data-budget="1100" data-calories="1450" data-cuisine="ALL" data-diet="ALL" data-goal="BALANCED">Global Mix (₹1,100)</button>
-                        <button type="button" class="chip" data-budget="950" data-calories="1400" data-cuisine="Indian" data-diet="VEG" data-goal="BALANCED">Indian Pure Veg (₹950)</button>
-                        <button type="button" class="chip" data-budget="1550" data-calories="1600" data-cuisine="ALL" data-diet="ALL" data-goal="HIGH_PROTEIN">High-Protein (₹1,550)</button>
+                        <button type="button" class="chip active" data-budget="1100" data-calories="1450" data-diet="ALL" data-goal="BALANCED">Balanced Mix (₹1,100)</button>
+                        <button type="button" class="chip" data-budget="950" data-calories="1400" data-diet="VEG" data-goal="BALANCED">Pure Veg (₹950)</button>
+                        <button type="button" class="chip" data-budget="1550" data-calories="1600" data-diet="ALL" data-goal="HIGH_PROTEIN">High-Protein (₹1,550)</button>
                     </div>
                 </div>
 
@@ -175,23 +175,12 @@
                     </div>
 
                     <div class="field">
-                        <label for="cuisine">Cuisine</label>
-                        <select id="cuisine">
-                            <option value="ALL">All Cuisines (Global + Indian)</option>
-                            <option value="Indian">Indian</option>
-                            <option value="Mediterranean">Mediterranean</option>
-                            <option value="East Asian">East Asian</option>
-                            <option value="Mexican">Mexican</option>
-                            <option value="Continental">Continental</option>
-                        </select>
-                    </div>
-
-                    <div class="field">
                         <label for="diet">Dietary Preference</label>
                         <select id="diet">
                             <option value="ALL">All Meals (Veg, Egg &amp; Non-Veg)</option>
-                            <option value="EGGETARIAN">Eggetarian (Veg + Egg)</option>
                             <option value="VEG">Pure Vegetarian Only</option>
+                            <option value="EGGETARIAN">Eggetarian (Veg + Egg)</option>
+                            <option value="NON_VEG">Non-Veg Only</option>
                         </select>
                     </div>
 
@@ -269,7 +258,7 @@
                     <div class="sec-head">
                         <div>
                             <h2>Your 7-Day Meal Schedule</h2>
-                            <p>Swap any dish you don't want, or click <strong>+ Order Meal</strong> to add a fresh prepared dish straight to your cart.</p>
+                            <p>Swap any dish you don't want, or click <strong>+ Order</strong> to add a fresh prepared dish straight to your cart.</p>
                         </div>
                         <div class="segmented">
                             <button type="button" class="seg-btn active" data-mode="grid">Card View</button>
@@ -392,7 +381,7 @@
                     <div id="adminTab-dishes" class="admin-tab-pane hidden">
                         <div class="sec-head">
                             <h2>Dish &amp; Recipe Catalog Management</h2>
-                            <button type="button" id="adminResetDishesBtn" class="btn-ghost">Reset Default 30 Dishes</button>
+                            <button type="button" id="adminResetDishesBtn" class="btn-ghost">Reset Default Catalog</button>
                         </div>
 
                         <form id="dishForm" class="admin-card dish-editor-form">
@@ -452,7 +441,7 @@
                             <div class="editor-grid-2">
                                 <div class="field">
                                     <label>Photo URL (Optional)</label>
-                                    <input type="url" id="dishImage" placeholder="https://images.unsplash.com/...">
+                                    <input type="url" id="dishImage" placeholder="images/dish.jpg or https://...">
                                 </div>
                                 <div class="field">
                                     <label>Recipe Ingredients (Item:Qty|Item2:Qty)</label>
@@ -467,7 +456,7 @@
 
                         <div class="admin-card">
                             <div class="sec-head">
-                                <h3>All Menu Dishes (<span id="modalDishCount">30</span>)</h3>
+                                <h3>All Menu Dishes (<span id="modalDishCount">18</span>)</h3>
                                 <input type="text" id="searchDishInput" placeholder="Filter dishes..." style="max-width:240px;">
                             </div>
                             <div id="catalogTableContainer" class="catalog-grid"></div>

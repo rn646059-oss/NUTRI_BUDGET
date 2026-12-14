@@ -30,6 +30,13 @@ public class NutriBudgetServer {
                     serveStaticFile(exchange, Paths.get("app.js"), "application/javascript; charset=UTF-8");
                 } else if ("/data/meals.csv".equals(requestPath)) {
                     serveStaticFile(exchange, Paths.get("data/meals.csv"), "text/csv; charset=UTF-8");
+                } else if (requestPath.startsWith("/images/")) {
+                    String lower = requestPath.toLowerCase();
+                    String contentType = lower.endsWith(".png") ? "image/png"
+                            : lower.endsWith(".webp") ? "image/webp"
+                            : lower.endsWith(".gif") ? "image/gif"
+                            : "image/jpeg";
+                    serveStaticFile(exchange, Paths.get(requestPath.substring(1)), contentType);
                 } else if ("/api/stats".equals(requestPath)) {
                     try {
                         List<String> lines = Files.readAllLines(Paths.get("data/meals.csv"), StandardCharsets.UTF_8);
@@ -60,7 +67,7 @@ public class NutriBudgetServer {
             sendResponse(exchange, 404, "text/plain; charset=UTF-8", "File not found: " + filePath);
             return;
         }
-        byte[] bytes = Files.readAllBytes(filePath);
+        byte[] bytes = Files.readAllBytes(resolved);
         exchange.getResponseHeaders().set("Content-Type", contentType);
         exchange.sendResponseHeaders(200, bytes.length);
         try (OutputStream os = exchange.getResponseBody()) { os.write(bytes); }

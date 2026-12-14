@@ -1,13 +1,19 @@
-name,cuisine,diet,calories,cost,ingredients
-Idli,Indian,VEG,350,30,Rice;Urad Dal
-Dosa,Indian,VEG,400,40,Rice;Urad Dal;Oil
-Veg Pulao,Indian,VEG,500,60,Rice;Vegetables
-Chapati,Indian,VEG,300,35,Wheat;Oil
-Paneer Rice,Indian,VEG,550,70,Rice;Paneer
-Vegetable Upma,Indian,VEG,350,30,Rava;Vegetables
-Egg Rice,Indian,EGGETARIAN,500,60,Rice;Egg
-Boiled Eggs,Indian,EGGETARIAN,250,25,Egg
-Egg Dosa,Indian,EGGETARIAN,450,45,Rice;Egg
-Vegetable Salad,Indian,VEG,200,35,Cucumber;Carrot
-Curd Rice,Indian,VEG,350,30,Rice;Curd
-Dal Khichdi,Indian,VEG,450,45,Rice;Dal
+id,name,category,cuisine,dietType,calories,proteinGrams,carbsGrams,fatGrams,prepMins,costInr,imageUrl,ingredients
+1,Idli Sambar,Breakfast,Indian,VEG,350,14,62,5,15,30,images/idli-sambar.jpg,Idli Batter:0.15kg|Toor Dal:0.05kg
+2,Masala Dosa,Breakfast,Indian,VEG,420,11,66,12,20,40,images/masala-dosa.jpg,Idli Batter:0.15kg|Potato:0.10kg|Cooking Oil:0.01L
+3,Aloo Paratha & Curd,Breakfast,Indian,VEG,410,12,60,13,20,40,images/aloo-paratha.jpg,Whole Wheat Flour:0.12kg|Potato:0.10kg|Curd:0.08kg
+4,Boiled Eggs & Brown Bread,Breakfast,Indian,EGGETARIAN,320,20,32,12,10,30,images/boiled-eggs.jpg,Eggs:3pc|Brown Bread:2slices
+5,Masala Omelette & Toast,Breakfast,Continental,EGGETARIAN,360,21,28,17,12,35,images/omelette-toast.jpg,Eggs:3pc|Brown Bread:2slices|Onion:0.04kg
+6,Chicken Keema Paratha,Breakfast,Indian,NON_VEG,460,28,48,16,25,55,images/keema-paratha.jpg,Whole Wheat Flour:0.12kg|Chicken Breast:0.10kg|Onion:0.04kg
+7,Veg Pulao & Raita,Lunch,Indian,VEG,500,15,78,13,25,55,images/veg-pulao.jpg,Basmati Rice:0.15kg|Mixed Veg:0.10kg|Curd:0.06kg
+8,Paneer Butter Masala & Rice,Lunch,Indian,VEG,580,24,68,22,25,75,images/paneer-butter-masala.jpg,Paneer:0.10kg|Rice:0.14kg|Tomato:0.08kg
+9,Rajma Chawal,Lunch,Indian,VEG,520,20,84,9,25,50,images/rajma-chawal.jpg,Kidney Beans:0.08kg|Rice:0.14kg|Onion:0.05kg
+10,Egg Fried Rice,Lunch,East Asian,EGGETARIAN,510,22,70,15,20,55,images/egg-fried-rice.jpg,Rice:0.15kg|Eggs:2pc|Carrot:0.05kg
+11,Chicken Curry & Steamed Rice,Lunch,Indian,NON_VEG,590,36,68,18,30,80,images/chicken-curry.jpg,Chicken Breast:0.15kg|Rice:0.15kg|Onion:0.06kg
+12,Grilled Chicken Bowl,Lunch,Continental,NON_VEG,540,40,52,16,25,85,images/grilled-chicken.jpg,Chicken Breast:0.16kg|Brown Rice:0.13kg|Broccoli:0.08kg
+13,Dal Khichdi,Dinner,Indian,VEG,440,18,68,9,20,40,images/dal-khichdi.jpg,Rice:0.11kg|Moong Dal:0.06kg|Ghee:0.01L
+14,Curd Rice & Papad,Dinner,Indian,VEG,390,13,60,10,10,35,images/curd-rice.jpg,Rice:0.13kg|Curd:0.12kg|Papad:1pc
+15,Chapati & Mixed Veg Curry,Dinner,Indian,VEG,430,14,66,11,20,45,images/chapati-veg.jpg,Whole Wheat Flour:0.11kg|Mixed Veg:0.12kg
+16,Egg Curry & Chapati,Dinner,Indian,EGGETARIAN,480,24,54,18,20,50,images/egg-curry.jpg,Eggs:2pc|Whole Wheat Flour:0.10kg|Tomato:0.07kg
+17,Chicken Biryani,Dinner,Indian,NON_VEG,610,34,72,20,30,85,images/chicken-biryani.jpg,Chicken Breast:0.15kg|Basmati Rice:0.15kg|Curd:0.05kg
+18,Pepper Chicken & Chapati,Dinner,Indian,NON_VEG,510,35,50,17,25,75,images/pepper-chicken.jpg,Chicken Breast:0.15kg|Whole Wheat Flour:0.10kg|Onion:0.05kg
