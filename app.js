@@ -125,43 +125,52 @@ function parseCsvText(text) {
     const safeStr = (val) => (val == null ? "" : String(val).trim());
     const lines = safeStr(text)
         .split(/\r?\n/)
-        .slice(1)
         .filter((l) => safeStr(l) !== "");
 
+    if (lines.length <= 1) return [];
+
+    const categories = ["Breakfast", "Lunch", "Dinner"];
+
     return lines
-        .map((line) => {
-            const parts = line.split(",");
+        .slice(1)
+        .map((line, idx) => {
+            const parts = line.split(",").map(safeStr);
+            const name = parts[0] || "";
+            const cuisine = parts[1] || "Indian";
+            const dietType = (parts[2] || "VEG").toUpperCase();
+            const calories = parseInt(parts[3], 10) || 350;
+            const costInr = parseFloat(parts[4]) || 35;
+            const rawIngredients = parts[5] || "";
+
             const ingredients = {};
+            rawIngredients.split(";").forEach((ing) => {
+                const item = safeStr(ing);
+                if (!item) return;
+                if (item.includes(":")) {
+                    const [k, v] = item.split(":");
+                    if (safeStr(k) && safeStr(v)) ingredients[safeStr(k)] = safeStr(v);
+                } else {
+                    ingredients[item] = "0.10kg";
+                }
+            });
 
-            safeStr(parts[12])
-                .split("|")
-                .forEach((pair) => {
-                    const [k, v] = pair.split(":");
-                    const key = safeStr(k);
-                    const val = safeStr(v);
-                    if (key && val) ingredients[key] = val;
-                });
-
-            const calories = parseInt(safeStr(parts[5]), 10) || 0;
-            const proteinGrams = parseInt(safeStr(parts[6]), 10) || 0;
-            const carbsGrams = parseInt(safeStr(parts[7]), 10) || 0;
-            const fatGrams = parseInt(safeStr(parts[8]), 10) || 0;
-            const prepMins = parseInt(safeStr(parts[9]), 10) || 0;
-            const costInr = parseFloat(safeStr(parts[10])) || 0;
+            const proteinGrams = Math.max(8, Math.round((calories * 0.18) / 4));
+            const carbsGrams = Math.max(20, Math.round((calories * 0.55) / 4));
+            const fatGrams = Math.max(5, Math.round((calories * 0.27) / 9));
 
             return {
-                id: parseInt(safeStr(parts[0]), 10) || 0,
-                name: safeStr(parts[1]),
-                category: safeStr(parts[2]),
-                cuisine: safeStr(parts[3]),
-                dietType: safeStr(parts[4]).toUpperCase(),
+                id: idx + 1,
+                name,
+                category: categories[idx % categories.length],
+                cuisine,
+                dietType,
                 calories,
                 proteinGrams,
                 carbsGrams,
                 fatGrams,
-                prepMins,
+                prepMins: 20,
                 costInr,
-                imageUrl: safeStr(parts[11]),
+                imageUrl: "",
                 caloriesPerRupee: costInr > 0 ? calories / costInr : 0,
                 proteinPerRupee: costInr > 0 ? proteinGrams / costInr : 0,
                 ingredients
