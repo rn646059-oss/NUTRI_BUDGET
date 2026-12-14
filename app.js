@@ -80,6 +80,7 @@ let activeStoreTab = "MEALS";
 
 function showToast(msg) {
     const t = document.getElementById("toastBanner");
+    if (!t) return;
     t.textContent = msg;
     t.classList.remove("hidden");
     clearTimeout(window.__toastTimer);
@@ -95,12 +96,12 @@ function buildFallbackDishSvg(name, cuisine) {
         Continental: ["#7c3aed", "#ede9fe"]
     };
     const [fg, bg] = colors[cuisine] || ["#0d9488", "#ccfbf1"];
-    const initials = name.split(" ").slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
+    const initials = (name || "NB").split(" ").slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
         <rect width="200" height="200" fill="${bg}"/>
         <circle cx="100" cy="92" r="56" fill="#ffffff" stroke="${fg}" stroke-width="6"/>
         <text x="100" y="102" font-family="Arial,sans-serif" font-size="30" font-weight="bold" fill="${fg}" text-anchor="middle">${initials}</text>
-        <text x="100" y="176" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="${fg}" text-anchor="middle">${cuisine}</text>
+        <text x="100" y="176" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="${fg}" text-anchor="middle">${cuisine || "Meal"}</text>
     </svg>`;
     return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
 }
@@ -121,59 +122,64 @@ function getGroceryRate(name, unit) {
 }
 
 function parseCsvText(text) {
-  const safeStr = (val) => (val == null ? "" : String(val).trim());
-  const lines = safeStr(text)
-    .split(/\r?\n/)
-    .slice(1)
-    .filter((l) => safeStr(l) !== "");
+    const safeStr = (val) => (val == null ? "" : String(val).trim());
+    const lines = safeStr(text)
+        .split(/\r?\n/)
+        .slice(1)
+        .filter((l) => safeStr(l) !== "");
 
-  return lines
-    .map((line) => {
-      const parts = line.split(",");
-      const ingredients = {};
+    return lines
+        .map((line) => {
+            const parts = line.split(",");
+            const ingredients = {};
 
-      safeStr(parts[12])
-        .split("|")
-        .forEach((pair) => {
-          const [k, v] = pair.split(":");
-          const key = safeStr(k);
-          const val = safeStr(v);
-          if (key && val) ingredients[key] = val;
-        });
+            safeStr(parts[12])
+                .split("|")
+                .forEach((pair) => {
+                    const [k, v] = pair.split(":");
+                    const key = safeStr(k);
+                    const val = safeStr(v);
+                    if (key && val) ingredients[key] = val;
+                });
 
-      const calories = parseInt(safeStr(parts[5]), 10) || 0;
-      const proteinGrams = parseInt(safeStr(parts[6]), 10) || 0;
-      const carbsGrams = parseInt(safeStr(parts[7]), 10) || 0;
-      const fatGrams = parseInt(safeStr(parts[8]), 10) || 0;
-      const prepMins = parseInt(safeStr(parts[9]), 10) || 0;
-      const costInr = parseFloat(safeStr(parts[10])) || 0;
+            const calories = parseInt(safeStr(parts[5]), 10) || 0;
+            const proteinGrams = parseInt(safeStr(parts[6]), 10) || 0;
+            const carbsGrams = parseInt(safeStr(parts[7]), 10) || 0;
+            const fatGrams = parseInt(safeStr(parts[8]), 10) || 0;
+            const prepMins = parseInt(safeStr(parts[9]), 10) || 0;
+            const costInr = parseFloat(safeStr(parts[10])) || 0;
 
-      return {
-        id: parseInt(safeStr(parts[0]), 10) || 0,
-        name: safeStr(parts[1]),
-        category: safeStr(parts[2]),
-        cuisine: safeStr(parts[3]),
-        dietType: safeStr(parts[4]).toUpperCase(),
-        calories,
-        proteinGrams,
-        carbsGrams,
-        fatGrams,
-        prepMins,
-        costInr,
-        imageUrl: safeStr(parts[11]),
-        caloriesPerRupee: costInr > 0 ? calories / costInr : 0,
-        proteinPerRupee: costInr > 0 ? proteinGrams / costInr : 0,
-        ingredients,
-      };
-    })
-    .filter((item) => item.name !== "");
+            return {
+                id: parseInt(safeStr(parts[0]), 10) || 0,
+                name: safeStr(parts[1]),
+                category: safeStr(parts[2]),
+                cuisine: safeStr(parts[3]),
+                dietType: safeStr(parts[4]).toUpperCase(),
+                calories,
+                proteinGrams,
+                carbsGrams,
+                fatGrams,
+                prepMins,
+                costInr,
+                imageUrl: safeStr(parts[11]),
+                caloriesPerRupee: costInr > 0 ? calories / costInr : 0,
+                proteinPerRupee: costInr > 0 ? proteinGrams / costInr : 0,
+                ingredients
+            };
+        })
+        .filter((item) => item.name !== "");
 }
+
 async function initDataStores() {
     const res = await fetch("data/meals.csv");
     if (!res.ok) throw new Error("Could not load data/meals.csv");
     defaultCatalog = parseCsvText(await res.text());
 
-    mealCatalog = JSON.parse(localStorage.getItem(KEYS.CATALOG) || "null") || [...defaultCatalog];
+    const savedCatalog = JSON.parse(localStorage.getItem(KEYS.CATALOG) || "null");
+    mealCatalog = Array.isArray(savedCatalog) && savedCatalog.length > 0
+        ? savedCatalog
+        : [...defaultCatalog];
+
     groceryCatalog = JSON.parse(localStorage.getItem(KEYS.GROCERY_PRICES) || "null") || JSON.parse(JSON.stringify(DEFAULT_GROCERY_PRICES));
     userAccounts = JSON.parse(localStorage.getItem(KEYS.USERS) || "null") || JSON.parse(JSON.stringify(DEFAULT_USERS));
     ordersList = JSON.parse(localStorage.getItem(KEYS.ORDERS) || "null") || [];
@@ -186,7 +192,8 @@ function saveAllState() {
     localStorage.setItem(KEYS.USERS, JSON.stringify(userAccounts));
     localStorage.setItem(KEYS.ORDERS, JSON.stringify(ordersList));
     localStorage.setItem(KEYS.SETTINGS, JSON.stringify(storeSettings));
-    document.getElementById("modalDishCount").textContent = mealCatalog.length;
+    const countEl = document.getElementById("modalDishCount");
+    if (countEl) countEl.textContent = mealCatalog.length;
 }
 
 /* ==================== NAVIGATION & AUTH ==================== */
@@ -217,7 +224,6 @@ function applySessionUI(session) {
     const isAdmin = session.role === "ADMIN";
     document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("hidden", !isAdmin));
 
-    // Reset per-session cart & pantry cleanly
     cart = [];
     appliedPromo = false;
     pantryChecked.clear();
@@ -225,7 +231,13 @@ function applySessionUI(session) {
     updateOrderCountBadge();
 
     switchView("plannerView");
-    buildSchedule(1100, 1450, "ALL", "ALL", "BALANCED");
+    try {
+        buildSchedule(1100, 1450, "ALL", "ALL", "BALANCED");
+    } catch (err) {
+        const box = document.getElementById("errorBanner");
+        box.textContent = err.message;
+        box.classList.remove("hidden");
+    }
 }
 
 function handleSignOut() {
@@ -248,38 +260,65 @@ function handleSignOut() {
 }
 
 /* ==================== MEAL PLANNER ENGINE ==================== */
+function matchesDiet(meal, dietMode) {
+    if (!meal) return false;
+    const d = (meal.dietType || "").toUpperCase();
+    if (dietMode === "VEG") return d === "VEG";
+    if (dietMode === "EGGETARIAN") return d === "VEG" || d === "EGGETARIAN";
+    return true;
+}
+
 function getEligibleMeals(category, cuisineMode, dietMode) {
-    let list = mealCatalog.filter(m => {
-        if (m.category.toLowerCase() !== category.toLowerCase()) return false;
-        if (cuisineMode !== "ALL" && m.cuisine.toLowerCase() !== cuisineMode.toLowerCase()) return false;
-        if (dietMode === "VEG") return m.dietType === "VEG";
-        if (dietMode === "EGGETARIAN") return m.dietType === "VEG" || m.dietType === "EGGETARIAN";
-        return true;
-    });
+    const validCatalog = (mealCatalog && mealCatalog.length > 0) ? mealCatalog : defaultCatalog;
+    if (!validCatalog || validCatalog.length === 0) return [];
+
+    // 1. Exact category + cuisine + diet
+    let list = validCatalog.filter(m =>
+        m &&
+        (m.category || "").toLowerCase() === category.toLowerCase() &&
+        (cuisineMode === "ALL" || (m.cuisine || "").toLowerCase() === cuisineMode.toLowerCase()) &&
+        matchesDiet(m, dietMode)
+    );
+
+    // 2. Fallback: relax cuisine, keep category + diet
     if (list.length === 0) {
-        list = mealCatalog.filter(m => {
-            if (m.category.toLowerCase() !== category.toLowerCase()) return false;
-            if (dietMode === "VEG") return m.dietType === "VEG";
-            if (dietMode === "EGGETARIAN") return m.dietType === "VEG" || m.dietType === "EGGETARIAN";
-            return true;
-        });
+        list = validCatalog.filter(m =>
+            m &&
+            (m.category || "").toLowerCase() === category.toLowerCase() &&
+            matchesDiet(m, dietMode)
+        );
     }
+
+    // 3. Fallback: relax diet, keep category
+    if (list.length === 0) {
+        list = validCatalog.filter(m =>
+            m &&
+            (m.category || "").toLowerCase() === category.toLowerCase()
+        );
+    }
+
+    // 4. Final fallback: any valid meal in catalog so it never returns empty
+    if (list.length === 0) {
+        list = validCatalog.filter(Boolean);
+    }
+
     return list;
 }
 
 function rankMeals(meals, goal) {
     const copy = [...meals];
-    if (goal === "MAX_SAVINGS") return copy.sort((a, b) => a.costInr - b.costInr);
-    if (goal === "HIGH_PROTEIN") return copy.sort((a, b) => b.proteinPerRupee - a.proteinPerRupee);
-    return copy.sort((a, b) => b.caloriesPerRupee - a.caloriesPerRupee);
+    if (goal === "MAX_SAVINGS") return copy.sort((a, b) => (a.costInr || 0) - (b.costInr || 0));
+    if (goal === "HIGH_PROTEIN") return copy.sort((a, b) => (b.proteinPerRupee || 0) - (a.proteinPerRupee || 0));
+    return copy.sort((a, b) => (b.caloriesPerRupee || 0) - (a.caloriesPerRupee || 0));
 }
 
 function pickMeal(options, dayIdx, targetCost, targetCalories) {
+    if (!options || options.length === 0) return null;
     const filtered = options.filter(
-        m => m.costInr <= targetCost * 1.22 && m.calories >= targetCalories * 0.70
+        m => m && (m.costInr || 0) <= targetCost * 1.22 && (m.calories || 0) >= targetCalories * 0.70
     );
     const pool = filtered.length > 0 ? filtered : options;
-    return pool[dayIdx % pool.length];
+    return pool[dayIdx % pool.length] || options[0];
 }
 
 function buildSchedule(budget, minCalories, cuisineMode, dietMode, goal) {
@@ -293,6 +332,10 @@ function buildSchedule(budget, minCalories, cuisineMode, dietMode, goal) {
     const lList = rankMeals(getEligibleMeals("Lunch", cuisineMode, dietMode), goal);
     const dList = rankMeals(getEligibleMeals("Dinner", cuisineMode, dietMode), goal);
 
+    if (bList.length === 0 || lList.length === 0 || dList.length === 0) {
+        throw new Error("No meals available in the catalog. Please reload or reset the meal catalog.");
+    }
+
     const schedule = [];
     let runningCost = 0;
     const dailyCap = budget / 7.0;
@@ -302,12 +345,12 @@ function buildSchedule(budget, minCalories, cuisineMode, dietMode, goal) {
         let l = pickMeal(lList, i, dailyCap * 0.40, minCalories * 0.40);
         let d = pickMeal(dList, i, dailyCap * 0.35, minCalories * 0.35);
 
-        let dayCost = b.costInr + l.costInr + d.costInr;
+        let dayCost = (b.costInr || 0) + (l.costInr || 0) + (d.costInr || 0);
         if (runningCost + dayCost > budget) {
-            b = [...bList].sort((x, y) => x.costInr - y.costInr)[0];
-            l = [...lList].sort((x, y) => x.costInr - y.costInr)[0];
-            d = [...dList].sort((x, y) => x.costInr - y.costInr)[0];
-            dayCost = b.costInr + l.costInr + d.costInr;
+            b = [...bList].sort((x, y) => (x.costInr || 0) - (y.costInr || 0))[0];
+            l = [...lList].sort((x, y) => (x.costInr || 0) - (y.costInr || 0))[0];
+            d = [...dList].sort((x, y) => (x.costInr || 0) - (y.costInr || 0))[0];
+            dayCost = (b.costInr || 0) + (l.costInr || 0) + (d.costInr || 0);
         }
         schedule.push({ day: DAYS[i], meals: [b, l, d] });
         runningCost += dayCost;
@@ -332,8 +375,9 @@ function aggregateGroceries(schedule) {
 
     schedule.forEach(dayObj => {
         dayObj.meals.forEach(meal => {
+            if (!meal || !meal.ingredients) return;
             Object.entries(meal.ingredients).forEach(([name, raw]) => {
-                const match = raw.match(qtyRegex);
+                const match = String(raw).match(qtyRegex);
                 const qty = match ? parseFloat(match[1]) : 1;
                 const unit = match ? match[2] : "unit";
                 const key = `${name.toLowerCase()}_${unit.toLowerCase()}`;
@@ -381,11 +425,11 @@ function refreshDashboard() {
 
     currentSchedule.forEach(d => {
         d.meals.forEach(m => {
-            totalCost += m.costInr;
-            totalCal += m.calories;
-            totalProt += m.proteinGrams;
-            totalCarbs += m.carbsGrams;
-            totalFat += m.fatGrams;
+            totalCost += m.costInr || 0;
+            totalCal += m.calories || 0;
+            totalProt += m.proteinGrams || 0;
+            totalCarbs += m.carbsGrams || 0;
+            totalFat += m.fatGrams || 0;
         });
     });
 
@@ -431,8 +475,8 @@ function renderScheduleViews() {
     tbody.innerHTML = "";
 
     currentSchedule.forEach((dayObj, dIdx) => {
-        const dayCost = dayObj.meals.reduce((s, m) => s + m.costInr, 0);
-        const dayCal = dayObj.meals.reduce((s, m) => s + m.calories, 0);
+        const dayCost = dayObj.meals.reduce((s, m) => s + (m.costInr || 0), 0);
+        const dayCal = dayObj.meals.reduce((s, m) => s + (m.calories || 0), 0);
 
         const card = document.createElement("div");
         card.className = "day-box";
@@ -459,7 +503,7 @@ function renderScheduleViews() {
                                 </div>
                             </div>
                             <div class="slot-title" title="${m.name}">${m.name}</div>
-                            <div class="slot-stats">₹${m.costInr.toFixed(0)} &bull; ${m.calories} kcal &bull; ${m.proteinGrams}g P</div>
+                            <div class="slot-stats">₹${(m.costInr || 0).toFixed(0)} &bull; ${m.calories} kcal &bull; ${m.proteinGrams}g P</div>
                         </div>
                     </div>
                 `;
@@ -469,7 +513,7 @@ function renderScheduleViews() {
 
         const tr = document.createElement("tr");
         const tds = dayObj.meals.map(m =>
-            `<td><strong>${m.name}</strong><br><small>₹${m.costInr.toFixed(0)} | ${m.calories} kcal</small></td>`
+            `<td><strong>${m.name}</strong><br><small>₹${(m.costInr || 0).toFixed(0)} | ${m.calories} kcal</small></td>`
         ).join("");
         tr.innerHTML = `<td><strong>${dayObj.day}</strong></td>${tds}<td><strong>₹${dayCost.toFixed(0)}</strong></td>`;
         tbody.appendChild(tr);
@@ -573,7 +617,7 @@ function renderStoreCatalog() {
                             <div class="store-card-meta">${m.calories} kcal &bull; ${m.proteinGrams}g Protein &bull; Freshly Prepared</div>
                         </div>
                         <div class="store-card-foot">
-                            <span class="store-price">₹${m.costInr.toFixed(0)}</span>
+                            <span class="store-price">₹${(m.costInr || 0).toFixed(0)}</span>
                             <button type="button" class="btn-buy-solid" onclick="addMealToCart(${m.id})">+ Add Meal</button>
                         </div>
                     </div>
@@ -1050,7 +1094,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
-    
     // Switch between Sign In and Create Account forms
     document.querySelectorAll(".auth-mode-btn").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -1185,7 +1228,13 @@ document.addEventListener("DOMContentLoaded", async () => {
             document.getElementById("cuisine").value = chip.dataset.cuisine;
             document.getElementById("diet").value = chip.dataset.diet;
             document.getElementById("goal").value = chip.dataset.goal;
-            buildSchedule(parseFloat(chip.dataset.budget), parseInt(chip.dataset.calories, 10), chip.dataset.cuisine, chip.dataset.diet, chip.dataset.goal);
+            try {
+                buildSchedule(parseFloat(chip.dataset.budget), parseInt(chip.dataset.calories, 10), chip.dataset.cuisine, chip.dataset.diet, chip.dataset.goal);
+            } catch (err) {
+                const box = document.getElementById("errorBanner");
+                box.textContent = err.message;
+                box.classList.remove("hidden");
+            }
         });
     });
 
