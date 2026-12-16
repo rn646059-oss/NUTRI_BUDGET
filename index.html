@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NutriBudget | Meal Planner, Grocery Store &amp; Admin Portal</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0d9488">
 </head>
 <body>
     <!-- ROLE-BASED LOGIN & REGISTRATION GATE -->
@@ -683,5 +685,10 @@
     </footer>
 
     <script src="app.js"></script>
+    <script>
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("sw.js");
+        }
+    </script>
 </body>
 </html>
